@@ -197,27 +197,30 @@ BOARD_SUPPORT = {
             "STEPPER_TYPE_NONE"
         ],
     }),
-    # MKS TinyBee V1.0: ESP32-WROOM-32U, STEP/DIR through 74HC595, DIP microstepping.
-    # Default drivers are standalone. UART is only valid after a USART2 bodge, so the
-    # matrix stays on A4988 / TMC2209 standalone. AutoPA (AZ+ALT) is compiled in.
+    # MKS TinyBee V1.0: ESP32-WROOM-32U, STEP/DIR through 74HC595.
+    # Matrix covers standalone STEP/DIR and TMC2209 UART on Serial2, plus Wi-Fi.
+    # AutoPA (AZ+ALT) is compiled in.
     "mks_tinybee": update_dict(BUILD_FLAGS, {
         "USE_GPS": [0],
         "USE_GYRO_LEVEL": [0],
         "RA_DEC_OFF_WHEN_PARKED": [0],
-        "WIFI_ENABLED": [0],
+        "WIFI_ENABLED": [0, 1],
         "WIFI_MODE": [
-            "WIFI_MODE_DISABLED"
+            "WIFI_MODE_DISABLED",
+            "WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP"
         ],
         "DISPLAY_TYPE": [
             "DISPLAY_TYPE_NONE"
         ],
         "RA_DRIVER_TYPE": [
             "DRIVER_TYPE_A4988_GENERIC",
-            "DRIVER_TYPE_TMC2209_STANDALONE"
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
         ],
         "DEC_DRIVER_TYPE": [
             "DRIVER_TYPE_A4988_GENERIC",
-            "DRIVER_TYPE_TMC2209_STANDALONE"
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
         ],
         "AZ_STEPPER_TYPE": [
             "STEPPER_TYPE_NONE",
@@ -226,7 +229,8 @@ BOARD_SUPPORT = {
         "AZ_DRIVER_TYPE": [
             "DRIVER_TYPE_NONE",
             "DRIVER_TYPE_A4988_GENERIC",
-            "DRIVER_TYPE_TMC2209_STANDALONE"
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
         ],
         "ALT_STEPPER_TYPE": [
             "STEPPER_TYPE_NONE",
@@ -235,7 +239,8 @@ BOARD_SUPPORT = {
         "ALT_DRIVER_TYPE": [
             "DRIVER_TYPE_NONE",
             "DRIVER_TYPE_A4988_GENERIC",
-            "DRIVER_TYPE_TMC2209_STANDALONE"
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
         ],
         "FOCUS_DRIVER_TYPE": [
             "DRIVER_TYPE_NONE",
@@ -538,7 +543,7 @@ def set_ci_constraints(problem):
     def wifi_carrier_constraint(board, wifi_enabled, display, info_display, dec_driver, test_verify, debug_level):
         if wifi_enabled != 1:
             return True
-        if board != "esp32":
+        if board not in ["esp32", "mks_tinybee"]:
             return False
         return (
                 display == "DISPLAY_TYPE_NONE" and

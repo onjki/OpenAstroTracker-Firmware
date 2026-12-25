@@ -140,7 +140,8 @@
  */
 #ifndef RA_DRIVER_TYPE
     #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
-        // TinyBee sets microstepping with DIP switches; UART is not wired out of the box.
+        // TinyBee default remains standalone STEP/DIR. The example local config
+        // selects TMC2209 UART for the EZ2209 connector.
         #define RA_DRIVER_TYPE DRIVER_TYPE_TMC2209_STANDALONE
     #else
         #define RA_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART

@@ -23,9 +23,11 @@
  *   E0 -> ALT  (AutoPA)
  *   E1 -> optional focuser
  *
- * Microstepping is set by the DIP switches under each driver. There is no
- * MS GPIO header, and UART is not wired to the drivers out of the box.
- * USART2 (TX GPIO17, RX GPIO16) is available if a UART2 bodge is added later.
+ * TMC2209 UART uses a shared single-wire bus on Serial2:
+ *   J3 pin 6 TX2 = GPIO17 through a 1 kOhm resistor
+ *   J3 pin 8 RX2 = GPIO16 direct to the shared CS/PDN_UART line
+ * DIP switches 1 and 2 select the UART address; switch 3 stays OFF.
+ * Addresses: RA/X = 0, DEC/Y = 1, AZ/Z = 2, ALT/E0 = 3.
  *
  * Direct ESP32 inputs useful for homing (active LOW, on-board pull-ups):
  *   X-     GPIO33  (RA Hall / endstop)
@@ -54,7 +56,13 @@
     #define RA_DIAG_PIN 33  // X- endstop, usable as RA Hall input
 #endif
 
-// Optional TMC UART after a USART2 bodge. Shared Serial2 bus.
+// Shared TMC UART bus on Serial2 (RX GPIO16, TX GPIO17).
+#ifndef TINYBEE_UART_RX_PIN
+    #define TINYBEE_UART_RX_PIN 16
+#endif
+#ifndef TINYBEE_UART_TX_PIN
+    #define TINYBEE_UART_TX_PIN 17
+#endif
 #ifndef RA_SERIAL_PORT
     #define RA_SERIAL_PORT Serial2
 #endif
@@ -139,8 +147,8 @@
 
 #define SW_SERIAL_UART 0
 
-// TMC2209 standalone cannot do 1/4 step. Keep the firmware in step with a
-// practical DIP setting (MS1=OFF, MS2=OFF -> 8 microsteps on TMC2209).
+// Standalone TMC2209 cannot do 1/4 step. UART builds override microstepping
+// in the local config; this default matches MS1=OFF, MS2=OFF.
 #ifndef ALT_MICROSTEPPING
     #define ALT_MICROSTEPPING 8
 #endif

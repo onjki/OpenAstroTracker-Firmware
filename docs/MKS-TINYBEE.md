@@ -93,40 +93,69 @@ GPIO25/26/27 are reserved for the shift registers. Do not reuse them.
 
 ## Drivers and DIP switches
 
-TinyBee has no MS pin header and no TMC UART wiring. Use STEP/DIR modules
-(TMC2209 standalone, A4988, DRV8825) and set microstepping with the three DIP
-switches under each driver. Firmware values must match those switches.
+The documented TinyBee build uses BTT EZ2209 V1.1 modules on the EZ-Driver
+Connector V1.0 in TMC2209 UART mode. STEP/DIR/EN still go through the 74HC595
+chain. Current, microsteps, and stealthChop/spreadCycle are set over UART.
 
-TMC2209 standalone (MS3 normally OFF):
+### UART wiring
 
-| MS1 | MS2 | Microsteps |
+Single-wire half-duplex bus on `Serial2`:
+
+| TinyBee | ESP32 | Connection |
 |---|---|---|
-| OFF | OFF | 8 |
-| ON | OFF | 32 |
-| OFF | ON | 64 |
-| ON | ON | 16 |
+| J3 pin 6 TX2 | GPIO17 | Through a 1 kOhm resistor to the shared CS/PDN_UART bus |
+| J3 pin 8 RX2 | GPIO16 | Direct to the same shared CS/PDN_UART bus |
 
-A4988:
+`R_SENSE` is `0.110f` for the BTT EZ2209 V1.1.
 
-| MS1 | MS2 | MS3 | Microsteps |
+### UART addresses
+
+DIP switches 1 and 2 set the address. Leave switch 3 OFF.
+
+| Axis | Slot | Address | DIP 1 | DIP 2 |
+|---|---|---|---|---|
+| RA | X | 0 | OFF | OFF |
+| DEC | Y | 1 | ON | OFF |
+| AZ | Z | 2 | OFF | ON |
+| ALT | E0 | 3 | ON | ON |
+
+A first test with only the X/RA driver plugged in is supported. Missing
+addresses 1, 2, and 3 are probed with a short timeout, logged, and skipped.
+Boot continues and STEP/DIR motion stays enabled.
+
+### Motor currents
+
+| Axis | Motor | Rating | UART RMS |
 |---|---|---|---|
-| OFF | OFF | OFF | 1 |
-| ON | OFF | OFF | 2 |
-| OFF | ON | OFF | 4 |
-| ON | ON | OFF | 8 |
-| ON | ON | ON | 16 |
+| RA / DEC | STEPPERONLINE 17HM19-2004S, 0.9 deg, 400 step | 2.0 A | about 950 mA |
+| AZ / ALT | STEPPERONLINE 17ME15-1504S, 0.9 deg, 400 step | 1.5 A | about 650 mA |
 
-Set driver current with the module potentiometer before the first slew.
-Standalone TMC2209 cannot switch microstepping between slew and track, so
-`RA_TRACKING_MICROSTEPPING` must equal `RA_SLEW_MICROSTEPPING`.
+Standalone STEP/DIR modules (TMC2209 standalone, A4988, DRV8825) still work
+if the local config selects those driver types. In that case microstepping
+comes from the DIP switches and current comes from the module potentiometer.
 
-### Optional TMC UART bodge
+## Wi-Fi, web UI, and browser OTA
 
-Makerbase did not route UART to the driver sockets. If you later wire
-USART2 to the TMC2209 PDN_UART pads (TX GPIO17 and RX GPIO16 through the
-usual 1k resistor on TX), set `DRIVER_TYPE_TMC2209_UART` and unique
-`*_DRIVER_ADDRESS` values that match the MS1/MS2 DIP straps. GPS and TMC
-UART cannot share Serial2 at the same time.
+Wi-Fi credentials live in ESP32 NVS, so they do not need a rebuild. Power
+saving is off (`WiFi.setSleep(false)`).
+
+On boot the firmware tries any saved station SSID for a few seconds. If none
+is saved, or the join fails, it starts the fallback AP:
+
+| Item | Value |
+|---|---|
+| AP SSID | `OAT-TinyBee` |
+| AP password | `tinybee1` |
+| AP address | `http://192.168.4.1/` |
+| mDNS | `http://oat-tinybee.local/` |
+
+The single-page UI on port 80 shows the live log, UART driver status, Wi-Fi
+RSSI/IP, a command box (`:GVP#`, `PROBE`, and the rest of the Meade set), and
+a firmware updater (`POST /update`). USB serial stays at 19200 baud for
+Meade/OAT, so `oat-rig` over USB is unchanged.
+
+Stop tracking and slews before a browser update. After the first USB flash,
+later images can be uploaded as `oat-mks-tinybee-uart-app.bin`.
 
 ## AutoPA
 
@@ -151,8 +180,18 @@ pio run -e mks_tinybee -t upload
 pio device monitor -b 19200
 ```
 
-The USB-UART enumerates as a serial port. If upload does not start, hold BOOT
-(GPIO0) while tapping RESET, then release BOOT.
+The USB-UART enumerates as a serial port. If upload does not start, bridge
+EXP1 `IO0` to `GND` (BOOT) while tapping RESET, then release IO0.
+
+A merged image can also be written at offset `0x0`:
+
+```shell
+esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 oat-mks-tinybee-uart-ota-merged.bin
+```
+
+That merged file contains the bootloader, the 8 MB dual-app OTA partition
+table, `boot_app0`, and the application. Later updates use the browser
+Firmware Update form and `oat-mks-tinybee-uart-app.bin`.
 
 `:XGM#` reports `ESP32` as the hardware type. AUTO_AZ_ALT appears in the same
 reply when both AutoPA axes are compiled in.

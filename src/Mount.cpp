@@ -30,6 +30,10 @@ PUSH_NO_WARNINGS
 #endif
 POP_NO_WARNINGS
 
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "TinyBeeLog.hpp"
+#endif
+
 // slewStatus()
 #define SLEWING_DEC      0b00000010
 #define SLEWING_RA       0b00000001
@@ -133,6 +137,22 @@ void Mount::initializeVariables()
     _localStartDate.day      = 1;
     _localStartTimeSetMillis = -1;
     _lastTRKCheck            = 0;
+
+#if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    _driverRA = nullptr;
+#endif
+#if DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    _driverDEC = nullptr;
+#endif
+#if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE) && (AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    _driverAZ = nullptr;
+#endif
+#if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE) && (ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    _driverALT = nullptr;
+#endif
+#if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE) && (FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    _driverFocus = nullptr;
+#endif
 }
 
 /////////////////////////////////
@@ -476,6 +496,178 @@ bool Mount::connectToDriver(const String &driverKind, uint16_t *rmsCurrent)
     return false;
 }
     #endif
+
+namespace
+{
+struct UartProbeResult {
+    const char *axis;
+    uint8_t address;
+    bool configured;
+    bool detected;
+    uint8_t ifcnt;
+    uint32_t drvStatus;
+    uint16_t rmsCurrent;
+    uint16_t irun;
+    uint16_t microsteps;
+};
+
+bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
+{
+    out.configured = (driver != nullptr);
+    out.detected   = false;
+    out.ifcnt      = 0;
+    out.drvStatus  = 0;
+    out.rmsCurrent = 0;
+    out.irun       = 0;
+    out.microsteps = 0;
+    if (driver == nullptr)
+    {
+        return false;
+    }
+
+    // One immediate read, then one short retry. A missing driver must not stall boot.
+    uint8_t connection = driver->test_connection();
+    if (connection != 0)
+    {
+        delay(8);
+        connection = driver->test_connection();
+    }
+    if (connection != 0)
+    {
+        return false;
+    }
+
+    out.detected   = true;
+    out.ifcnt      = driver->IFCNT();
+    out.drvStatus  = driver->DRV_STATUS();
+    out.rmsCurrent = driver->rms_current();
+    out.irun       = driver->irun();
+    out.microsteps = driver->microsteps();
+    return true;
+}
+
+void addUartProbeResult(UartProbeResult *results, size_t &count, const char *axis, uint8_t address, TMC2209Stepper *driver)
+{
+    results[count] = {axis, address, false, false, 0, 0, 0, 0, 0};
+    probeOneUartDriver(driver, results[count]);
+    count++;
+}
+
+void formatUartProbeLine(const UartProbeResult &result, char *line, size_t lineSize)
+{
+    if (!result.configured)
+    {
+        snprintf(line, lineSize, "UART %s addr %u: driver object missing", result.axis, result.address);
+        return;
+    }
+    if (!result.detected)
+    {
+        snprintf(line, lineSize, "UART %s addr %u: not detected (STEP/DIR motion still enabled)", result.axis, result.address);
+        return;
+    }
+    snprintf(line,
+             lineSize,
+             "UART %s addr %u: detected IFCNT=%u DRV_STATUS=0x%08lX IRUN=%u RMS=%umA uSteps=%u",
+             result.axis,
+             result.address,
+             result.ifcnt,
+             static_cast<unsigned long>(result.drvStatus),
+             result.irun,
+             result.rmsCurrent,
+             result.microsteps);
+}
+}  // namespace
+
+void Mount::probeUartDrivers(bool printSerial)
+{
+    UartProbeResult results[5];
+    size_t count = 0;
+    #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    addUartProbeResult(results, count, "RA", RA_DRIVER_ADDRESS, _driverRA);
+    #endif
+    #if DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    addUartProbeResult(results, count, "DEC", DEC_DRIVER_ADDRESS, _driverDEC);
+    #endif
+    #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE) && (AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "AZ", AZ_DRIVER_ADDRESS, _driverAZ);
+    #endif
+    #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE) && (ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "ALT", ALT_DRIVER_ADDRESS, _driverALT);
+    #endif
+    #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE) && (FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "FOC", FOCUS_DRIVER_ADDRESS, _driverFocus);
+    #endif
+
+    for (size_t i = 0; i < count; ++i)
+    {
+        char line[160];
+        formatUartProbeLine(results[i], line, sizeof(line));
+        if (printSerial)
+        {
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+            tinyBeeLogBoot(line);
+    #else
+            Serial.println(line);
+    #endif
+        }
+        else
+        {
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+            tinyBeeLog(line);
+    #endif
+            LOG(DEBUG_STEPPERS, "[STEPPERS]: %s", line);
+        }
+    }
+}
+
+String Mount::uartDriversJson()
+{
+    UartProbeResult results[5];
+    size_t count = 0;
+    #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    addUartProbeResult(results, count, "RA", RA_DRIVER_ADDRESS, _driverRA);
+    #endif
+    #if DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
+    addUartProbeResult(results, count, "DEC", DEC_DRIVER_ADDRESS, _driverDEC);
+    #endif
+    #if (AZ_STEPPER_TYPE != STEPPER_TYPE_NONE) && (AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "AZ", AZ_DRIVER_ADDRESS, _driverAZ);
+    #endif
+    #if (ALT_STEPPER_TYPE != STEPPER_TYPE_NONE) && (ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "ALT", ALT_DRIVER_ADDRESS, _driverALT);
+    #endif
+    #if (FOCUS_STEPPER_TYPE != STEPPER_TYPE_NONE) && (FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    addUartProbeResult(results, count, "FOC", FOCUS_DRIVER_ADDRESS, _driverFocus);
+    #endif
+
+    String json = "[";
+    for (size_t i = 0; i < count; ++i)
+    {
+        if (i > 0)
+        {
+            json += ",";
+        }
+        json += "{\"axis\":\"";
+        json += results[i].axis;
+        json += "\",\"address\":";
+        json += String(results[i].address);
+        json += ",\"detected\":";
+        json += results[i].detected ? "true" : "false";
+        json += ",\"ifcnt\":";
+        json += String(results[i].ifcnt);
+        json += ",\"drvStatus\":";
+        json += String(results[i].drvStatus);
+        json += ",\"rms\":";
+        json += String(results[i].rmsCurrent);
+        json += ",\"irun\":";
+        json += String(results[i].irun);
+        json += ",\"microsteps\":";
+        json += String(results[i].microsteps);
+        json += "}";
+    }
+    json += "]";
+    return json;
+}
 #endif
 
 /////////////////////////////////

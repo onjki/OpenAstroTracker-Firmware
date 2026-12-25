@@ -2,6 +2,9 @@
 
 #include "LcdButtons.hpp"
 #include "b_setup.hpp"
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "TinyBeePortal.hpp"
+#endif
 #include "c65_startup.hpp"
 #include "c70_menuRA.hpp"
 #include "c71_menuDEC.hpp"
@@ -127,6 +130,9 @@ void loop()
     #if (WIFI_ENABLED == 1)
         // Keep Wi-Fi running in menu mode too: join, failover, scan, OTA self-test, restart and LX200 clients.
         wifiControl.loop();
+        #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        tinyBeePortalLoop();
+        #endif
         #if SUPPORT_SERIAL_CONTROL == 1
         if (inSerialControl)
         {

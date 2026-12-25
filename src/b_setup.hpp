@@ -25,6 +25,8 @@ POP_NO_WARNINGS
 #include "a_inits.hpp"
 #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
     #include "TinyBeeExpander.hpp"
+    #include "TinyBeeLog.hpp"
+    #include "TinyBeePortal.hpp"
 #endif
 #include "LcdMenu.hpp"
 #include "LcdButtons.hpp"
@@ -273,6 +275,9 @@ void setup()
     RA_SERIAL_PORT.begin(57600, SERIAL_8N1, RA_RX_PIN, RA_TX_PIN);
         #elif defined(ARDUINO_ARCH_RP2040)
     RA_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+        #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    RA_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    RA_SERIAL_PORT.setTimeout(15);
         #else
     RA_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
         #endif
@@ -308,6 +313,9 @@ void setup()
     DEC_SERIAL_PORT.begin(57600, SERIAL_8N1, DEC_RX_PIN, DEC_TX_PIN);
         #elif defined(ARDUINO_ARCH_RP2040)
     DEC_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+        #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    DEC_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    DEC_SERIAL_PORT.setTimeout(15);
         #else
     DEC_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
         #endif
@@ -329,6 +337,9 @@ void setup()
         #ifdef AZ_SERIAL_PORT
             #if defined(ARDUINO_ARCH_RP2040)
     AZ_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    AZ_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    AZ_SERIAL_PORT.setTimeout(15);
             #else
     AZ_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -350,6 +361,9 @@ void setup()
         #ifdef ALT_SERIAL_PORT
             #if defined(ARDUINO_ARCH_RP2040)
     ALT_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    ALT_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    ALT_SERIAL_PORT.setTimeout(15);
             #else
     ALT_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -369,6 +383,9 @@ void setup()
     LOG(DEBUG_FOCUS, "[FOCUS]: setup(): focus TMC2209U starting comms");
             #if defined(ARDUINO_ARCH_RP2040)
     FOCUS_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    FOCUS_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    FOCUS_SERIAL_PORT.setTimeout(15);
             #else
     FOCUS_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -496,6 +513,10 @@ void setup()
 #if (WIFI_ENABLED == 1)
     LOG(DEBUG_ANY, "[SYSTEM]: Setup Wifi...");
     wifiControl.setup();
+#endif
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    tinyBeeLogBoot("Booting OAT TinyBee firmware");
+    tinyBeePortalBegin();
 #endif
 
     int stepperLine = addConsoleText(F("Energize Steppers..."));
@@ -632,6 +653,14 @@ void setup()
 
     LOG(DEBUG_ANY, "[SYSTEM]: Energize Steppers... OK");
     updateConsoleText(stepperLine, F("Energize Steppers... OK"));
+
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)                                                                                   \
+    && (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                          \
+        || AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                       \
+        || FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    tinyBeeLogBoot("Probing TMC2209 UART addresses (missing drivers are skipped)");
+    mount.probeUartDrivers(true);
+#endif
 
     int configureLine = addConsoleText(F("Configure Mount..."));
 

@@ -6,6 +6,9 @@
 #endif
 
 #include "b_setup.hpp"
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "TinyBeePortal.hpp"
+#endif
 
 #if SUPPORT_SERIAL_CONTROL == 1
     #include "MeadeCommandProcessor.hpp"
@@ -25,6 +28,10 @@ void serialLoop()
 
     #if (WIFI_ENABLED == 1)
     wifiControl.loop();
+    #endif
+
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    tinyBeePortalLoop();
     #endif
 
     #if TEST_VERIFY_MODE == 1
