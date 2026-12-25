@@ -83,7 +83,7 @@
     #else
         #error Defined an AZ driver, but no AZ stepper.
     #endif
-#elif defined(__AVR_ATmega2560__) || defined(ARDUINO_ARCH_RP2040)
+#elif defined(__AVR_ATmega2560__) || defined(ARDUINO_ARCH_RP2040) || (BOARD == BOARD_ESP32_MKS_TINYBEE)
     // Azimuth configuration
     #if (AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
         #ifndef AZ_DRIVER_ADDRESS
@@ -104,7 +104,7 @@
     #else
         #error Defined an ALT driver, but no ALT stepper.
     #endif
-#elif defined(__AVR_ATmega2560__) || defined(ARDUINO_ARCH_RP2040)
+#elif defined(__AVR_ATmega2560__) || defined(ARDUINO_ARCH_RP2040) || (BOARD == BOARD_ESP32_MKS_TINYBEE)
     // Altitude configuration
     #if (ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
         #ifndef ALT_DRIVER_ADDRESS
@@ -127,7 +127,7 @@
     #else
         #error Defined an Focus driver, but no Focus stepper.
     #endif
-#elif defined(__AVR_ATmega2560__)
+#elif defined(__AVR_ATmega2560__) || (BOARD == BOARD_ESP32_MKS_TINYBEE)
     // Focus configuration
     #if (FOCUS_STEPPER_TYPE == DRIVER_TYPE_TMC2209_UART)
         #ifndef FOCUS_DRIVER_ADDRESS
@@ -206,7 +206,7 @@
         #error Missing pin assignments for configured DEC DRIVER_TYPE_A4988_GENERIC or DRIVER_TYPE_TMC2209_STANDALONE driver
     #endif
     #if (!defined(DEC_MS0_PIN) || !defined(DEC_MS1_PIN) || !defined(DEC_MS2_PIN))                                                          \
-        && (BOARD != BOARD_AVR_MKS_GEN_L_V1 && BOARD != BOARD_AVR_RAMPS)
+        && (BOARD != BOARD_AVR_MKS_GEN_L_V1 && BOARD != BOARD_AVR_RAMPS && BOARD != BOARD_ESP32_MKS_TINYBEE)
         #warning Missing pin assignments for MS pins
     #endif
 #elif (DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
@@ -226,7 +226,7 @@
         #error Missing pin assignments for configured RA DRIVER_TYPE_A4988_GENERIC or DRIVER_TYPE_TMC2209_STANDALONE driver
     #endif
     #if (!defined(RA_MS0_PIN) || !defined(RA_MS1_PIN) || !defined(RA_MS2_PIN))                                                             \
-        && (BOARD != BOARD_AVR_MKS_GEN_L_V1 && BOARD != BOARD_AVR_RAMPS)
+        && (BOARD != BOARD_AVR_MKS_GEN_L_V1 && BOARD != BOARD_AVR_RAMPS && BOARD != BOARD_ESP32_MKS_TINYBEE)
         #warning Missing pin assignments for MS pins
     #endif
 #elif (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)

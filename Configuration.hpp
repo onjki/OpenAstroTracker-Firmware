@@ -75,6 +75,9 @@
             #define INFO_DISPLAY_I2C_SDA_PIN 0
         #elif (BOARD == BOARD_RP2040_JACKW01)
             #define INFO_DISPLAY_I2C_SDA_PIN 20
+        #elif (BOARD == BOARD_ESP32_MKS_TINYBEE)
+            // EXP1 LCD_EN. GPIO5 is the SD card CS on this board.
+            #define INFO_DISPLAY_I2C_SDA_PIN 21
         #else
             #define INFO_DISPLAY_I2C_SDA_PIN 5
         #endif
@@ -113,10 +116,19 @@
     #define DEC_STEPPER_TYPE STEPPER_TYPE_ENABLED
 #endif
 #ifndef AZ_STEPPER_TYPE
-    #define AZ_STEPPER_TYPE STEPPER_TYPE_NONE
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        // TinyBee has five STEP/DIR slots; AutoPA uses Z (AZ) and E0 (ALT).
+        #define AZ_STEPPER_TYPE STEPPER_TYPE_ENABLED
+    #else
+        #define AZ_STEPPER_TYPE STEPPER_TYPE_NONE
+    #endif
 #endif
 #ifndef ALT_STEPPER_TYPE
-    #define ALT_STEPPER_TYPE STEPPER_TYPE_NONE
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        #define ALT_STEPPER_TYPE STEPPER_TYPE_ENABLED
+    #else
+        #define ALT_STEPPER_TYPE STEPPER_TYPE_NONE
+    #endif
 #endif
 #ifndef FOCUS_STEPPER_TYPE
     #define FOCUS_STEPPER_TYPE STEPPER_TYPE_NONE
@@ -127,16 +139,33 @@
  * See Constants.hpp for supported DRIVER_TYPE options.
  */
 #ifndef RA_DRIVER_TYPE
-    #define RA_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        // TinyBee sets microstepping with DIP switches; UART is not wired out of the box.
+        #define RA_DRIVER_TYPE DRIVER_TYPE_TMC2209_STANDALONE
+    #else
+        #define RA_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
+    #endif
 #endif
 #ifndef DEC_DRIVER_TYPE
-    #define DEC_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        #define DEC_DRIVER_TYPE DRIVER_TYPE_TMC2209_STANDALONE
+    #else
+        #define DEC_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
+    #endif
 #endif
 #ifndef AZ_DRIVER_TYPE
-    #define AZ_DRIVER_TYPE DRIVER_TYPE_NONE
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        #define AZ_DRIVER_TYPE DRIVER_TYPE_TMC2209_STANDALONE
+    #else
+        #define AZ_DRIVER_TYPE DRIVER_TYPE_NONE
+    #endif
 #endif
 #ifndef ALT_DRIVER_TYPE
-    #define ALT_DRIVER_TYPE DRIVER_TYPE_NONE
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        #define ALT_DRIVER_TYPE DRIVER_TYPE_TMC2209_STANDALONE
+    #else
+        #define ALT_DRIVER_TYPE DRIVER_TYPE_NONE
+    #endif
 #endif
 #ifndef FOCUS_DRIVER_TYPE
     #define FOCUS_DRIVER_TYPE DRIVER_TYPE_NONE
@@ -221,6 +250,11 @@
 // With Wi-Fi on, the ESP32 always uses the interrupt driven stepper library. The old stepper code runs in a task on
 // core 0, which the Wi-Fi driver delays by up to several ms many times per second, so the motors stutter.
 #if defined(ESP32) && (WIFI_ENABLED == 1) && (WIFI_MODE != WIFI_MODE_DISABLED) && !defined(NEW_STEPPER_LIB)
+    #define NEW_STEPPER_LIB
+#endif
+// TinyBee step pulses go through a 74HC595 chain. Keep stepping on the ESP32
+// hardware timers (core 1) so Wi-Fi on core 0 cannot stretch the shift-out.
+#if (BOARD == BOARD_ESP32_MKS_TINYBEE) && !defined(NEW_STEPPER_LIB)
     #define NEW_STEPPER_LIB
 #endif
 #if !defined(WIFI_HOSTNAME)
@@ -312,6 +346,8 @@
     #include "boards/ESP32_ESP32DEV/pins_ESP32DEV.hpp"
 #elif (BOARD == BOARD_OAE_V1)
     #include "boards/ESP32_ESP32DEV/pins_OAE_V1.hpp"
+#elif (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "boards/ESP32_MKS_TINYBEE/pins_MKS_TINYBEE.hpp"
 #elif (BOARD == BOARD_AVR_MKS_GEN_L_V1)
     #include "boards/AVR_MKS_GEN_L_V1/pins_MKS_GEN_L_V1.h"
 #elif (BOARD == BOARD_AVR_MKS_GEN_L_V2)

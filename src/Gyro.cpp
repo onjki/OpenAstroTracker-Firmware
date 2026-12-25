@@ -30,7 +30,11 @@ void Gyro::startup()
 {
     // Initialize interface to the MPU6050
     LOG(DEBUG_INFO, "[GYRO]:: Starting");
+    #if defined(OAT_I2C_SDA_PIN) && defined(OAT_I2C_SCL_PIN)
+    Wire.begin(OAT_I2C_SDA_PIN, OAT_I2C_SCL_PIN);
+    #else
     Wire.begin();
+    #endif
 
     // Execute 1 byte read from MPU6050_REG_WHO_AM_I
     // This is a read-only register which should have the value 0x68

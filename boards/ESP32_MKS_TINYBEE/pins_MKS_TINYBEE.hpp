@@ -1,0 +1,205 @@
+/**
+ * @brief Pin configuration for the Makerbase MKS TinyBee V1.0 (ESP32-WROOM-32U).
+ *
+ * Hardware references:
+ *   Schematic : https://github.com/makerbase-mks/MKS-TinyBee (V1.0_003)
+ *   Marlin    : pins_MKS_TINYBEE.h
+ *   FluidNC   : http://wiki.fluidnc.com/en/hardware/3rd-party/MKS_TinyBee
+ *
+ * Stepper STEP/DIR/EN signals are not ESP32 GPIOs. They are bits of a 24-bit
+ * word clocked into three 74HC595 registers:
+ *   DATA / SER  = GPIO27
+ *   BCK  / SRCLK = GPIO25
+ *   WS   / RCLK  = GPIO26
+ *
+ * Virtual pin numbers match Marlin (128 + shift-register bit). The expander
+ * layer in src/TinyBeeExpander.cpp intercepts pinMode/digitalWrite for those
+ * pins so AccelStepper and NEW_STEPPER_LIB keep using the usual pin API.
+ *
+ * Axis mapping (OAT axis -> TinyBee slot):
+ *   X  -> RA
+ *   Y  -> DEC
+ *   Z  -> AZ   (AutoPA)
+ *   E0 -> ALT  (AutoPA)
+ *   E1 -> optional focuser
+ *
+ * Microstepping is set by the DIP switches under each driver. There is no
+ * MS GPIO header, and UART is not wired to the drivers out of the box.
+ * USART2 (TX GPIO17, RX GPIO16) is available if a UART2 bodge is added later.
+ *
+ * Direct ESP32 inputs useful for homing (active LOW, on-board pull-ups):
+ *   X-     GPIO33  (RA Hall / endstop)
+ *   Y-     GPIO32  (DEC Hall / endstop)
+ *   Z-     GPIO22
+ *   MT_DET GPIO35
+ *
+ * USB serial is USART0 (GPIO1 TX, GPIO3 RX) through the on-board USB-UART.
+ */
+
+#pragma once
+
+#include "tinybee_shift.hpp"
+
+// ── RA axis (X slot) ─────────────────────────────────────────────────────────
+#ifndef RA_STEP_PIN
+    #define RA_STEP_PIN tinybee::PIN_X_STEP
+#endif
+#ifndef RA_DIR_PIN
+    #define RA_DIR_PIN tinybee::PIN_X_DIR
+#endif
+#ifndef RA_EN_PIN
+    #define RA_EN_PIN tinybee::PIN_X_EN
+#endif
+#ifndef RA_DIAG_PIN
+    #define RA_DIAG_PIN 33  // X- endstop, usable as RA Hall input
+#endif
+
+// Optional TMC UART after a USART2 bodge. Shared Serial2 bus.
+#ifndef RA_SERIAL_PORT
+    #define RA_SERIAL_PORT Serial2
+#endif
+#ifndef RA_DRIVER_ADDRESS
+    #define RA_DRIVER_ADDRESS 0b00
+#endif
+
+// ── DEC axis (Y slot) ────────────────────────────────────────────────────────
+#ifndef DEC_STEP_PIN
+    #define DEC_STEP_PIN tinybee::PIN_Y_STEP
+#endif
+#ifndef DEC_DIR_PIN
+    #define DEC_DIR_PIN tinybee::PIN_Y_DIR
+#endif
+#ifndef DEC_EN_PIN
+    #define DEC_EN_PIN tinybee::PIN_Y_EN
+#endif
+#ifndef DEC_DIAG_PIN
+    #define DEC_DIAG_PIN 32  // Y- endstop, usable as DEC Hall input
+#endif
+
+#ifndef DEC_SERIAL_PORT
+    #define DEC_SERIAL_PORT Serial2
+#endif
+#ifndef DEC_DRIVER_ADDRESS
+    #define DEC_DRIVER_ADDRESS 0b01
+#endif
+
+// ── AZ axis (Z slot, AutoPA) ─────────────────────────────────────────────────
+#ifndef AZ_STEP_PIN
+    #define AZ_STEP_PIN tinybee::PIN_Z_STEP
+#endif
+#ifndef AZ_DIR_PIN
+    #define AZ_DIR_PIN tinybee::PIN_Z_DIR
+#endif
+#ifndef AZ_EN_PIN
+    #define AZ_EN_PIN tinybee::PIN_Z_EN
+#endif
+
+#ifndef AZ_SERIAL_PORT
+    #define AZ_SERIAL_PORT Serial2
+#endif
+#ifndef AZ_DRIVER_ADDRESS
+    #define AZ_DRIVER_ADDRESS 0b10
+#endif
+
+// ── ALT axis (E0 slot, AutoPA) ───────────────────────────────────────────────
+#ifndef ALT_STEP_PIN
+    #define ALT_STEP_PIN tinybee::PIN_E0_STEP
+#endif
+#ifndef ALT_DIR_PIN
+    #define ALT_DIR_PIN tinybee::PIN_E0_DIR
+#endif
+#ifndef ALT_EN_PIN
+    #define ALT_EN_PIN tinybee::PIN_E0_EN
+#endif
+
+#ifndef ALT_SERIAL_PORT
+    #define ALT_SERIAL_PORT Serial2
+#endif
+#ifndef ALT_DRIVER_ADDRESS
+    #define ALT_DRIVER_ADDRESS 0b11
+#endif
+
+// ── Optional focuser (E1 slot) ───────────────────────────────────────────────
+#ifndef FOCUS_STEP_PIN
+    #define FOCUS_STEP_PIN tinybee::PIN_E1_STEP
+#endif
+#ifndef FOCUS_DIR_PIN
+    #define FOCUS_DIR_PIN tinybee::PIN_E1_DIR
+#endif
+#ifndef FOCUS_EN_PIN
+    #define FOCUS_EN_PIN tinybee::PIN_E1_EN
+#endif
+
+#ifndef FOCUS_SERIAL_PORT
+    #define FOCUS_SERIAL_PORT Serial2
+#endif
+#ifndef FOCUS_DRIVER_ADDRESS
+    #define FOCUS_DRIVER_ADDRESS 0b00
+#endif
+
+#define SW_SERIAL_UART 0
+
+// TMC2209 standalone cannot do 1/4 step. Keep the firmware in step with a
+// practical DIP setting (MS1=OFF, MS2=OFF -> 8 microsteps on TMC2209).
+#ifndef ALT_MICROSTEPPING
+    #define ALT_MICROSTEPPING 8
+#endif
+
+// ── Homing / endstop GPIOs ───────────────────────────────────────────────────
+#ifndef RA_HOMING_SENSOR_PIN
+    #define RA_HOMING_SENSOR_PIN 33  // X-
+#endif
+#ifndef DEC_HOMING_SENSOR_PIN
+    #define DEC_HOMING_SENSOR_PIN 32  // Y-
+#endif
+#ifndef TINYBEE_Z_STOP_PIN
+    #define TINYBEE_Z_STOP_PIN 22
+#endif
+#ifndef TINYBEE_MT_DET_PIN
+    #define TINYBEE_MT_DET_PIN 35
+#endif
+
+// ── GPS on USART2 (conflicts with a TMC UART bodge on the same port) ─────────
+#ifndef GPS_SERIAL_PORT
+    #define GPS_SERIAL_PORT Serial2
+#endif
+#ifndef GPS_SERIAL_TX_PIN
+    #define GPS_SERIAL_TX_PIN 17
+#endif
+#ifndef GPS_SERIAL_RX_PIN
+    #define GPS_SERIAL_RX_PIN 16
+#endif
+
+// ── I2C (gyro / SSD1306). EXP1: LCD_EN=GPIO21, LCD_RS=GPIO4 ──────────────────
+#ifndef OAT_I2C_SDA_PIN
+    #define OAT_I2C_SDA_PIN 21
+#endif
+#ifndef OAT_I2C_SCL_PIN
+    #define OAT_I2C_SCL_PIN 4
+#endif
+
+// DISPLAY_TYPE_LCD_JOY_I2C_SSD1306 can use the thermistor inputs as analog pins
+#ifndef LCD_KEY_SENSE_X_PIN
+    #define LCD_KEY_SENSE_X_PIN 36  // TH1
+#endif
+#ifndef LCD_KEY_SENSE_Y_PIN
+    #define LCD_KEY_SENSE_Y_PIN 39  // TB
+#endif
+#ifndef LCD_KEY_SENSE_PUSH_PIN
+    #define LCD_KEY_SENSE_PUSH_PIN 34  // TH2, jumper J2 must not be SD_DET
+#endif
+
+// 74HC595 clock pins (occupied; do not reassign)
+#define TINYBEE_SR_BCK_PIN  25
+#define TINYBEE_SR_WS_PIN   26
+#define TINYBEE_SR_DATA_PIN 27
+
+#if DEBUG_SEPARATE_SERIAL == 1
+    #ifndef DEBUG_SERIAL_PORT
+        #error "There is no default separate serial port for the MKS TinyBee, please define DEBUG_SERIAL_PORT"
+    #endif
+#else
+    #ifndef DEBUG_SERIAL_PORT
+        #define DEBUG_SERIAL_PORT Serial
+    #endif
+#endif

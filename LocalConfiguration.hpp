@@ -18,6 +18,8 @@
     #include "Configuration_local_esp32dev.hpp"
 #elif BOARD == BOARD_OAE_V1 && __has_include("Configuration_local_oae.hpp")
     #include "Configuration_local_oae.hpp"
+#elif BOARD == BOARD_ESP32_MKS_TINYBEE && __has_include("Configuration_local_mks_tinybee.hpp")
+    #include "Configuration_local_mks_tinybee.hpp"
 #elif BOARD == BOARD_RP2040_JACKW01 && __has_include("Configuration_local_rp2040_jackw01.hpp")
     #include "Configuration_local_rp2040_jackw01.hpp"
 #elif BOARD == BOARD_RP2040_SKR_PICO && __has_include("Configuration_local_rp2040_skr_pico.hpp")

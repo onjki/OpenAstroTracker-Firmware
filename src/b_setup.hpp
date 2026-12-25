@@ -23,6 +23,9 @@ POP_NO_WARNINGS
 #include "Utility.hpp"
 #include "EPROMStore.hpp"
 #include "a_inits.hpp"
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "TinyBeeExpander.hpp"
+#endif
 #include "LcdMenu.hpp"
 #include "LcdButtons.hpp"
 #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
@@ -127,6 +130,9 @@ void setup()
     #endif
 #else
     Serial.begin(SERIAL_BAUDRATE);
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    tinybee::begin();
+    #endif
     #if defined(ARDUINO_ARCH_RP2040)
     // OATControl (and other apps using C# SerialPort) open the port with DTR=false.
     // The Philhower USB CDC SerialUSB::write() gates TX on tud_cdc_connected() which
@@ -190,7 +196,11 @@ void setup()
     GPS_SERIAL_PORT.setTX(RP2040_GPS_TX_PIN);
     GPS_SERIAL_PORT.setRX(RP2040_GPS_RX_PIN);
     #endif
+    #if defined(ESP32) && defined(GPS_SERIAL_RX_PIN) && defined(GPS_SERIAL_TX_PIN)
+    GPS_SERIAL_PORT.begin(GPS_BAUD_RATE, SERIAL_8N1, GPS_SERIAL_RX_PIN, GPS_SERIAL_TX_PIN);
+    #else
     GPS_SERIAL_PORT.begin(GPS_BAUD_RATE);
+    #endif
     #if (INFO_DISPLAY_TYPE != INFO_DISPLAY_TYPE_NONE)
     updateConsoleText(gpsLine, F("Initialize GPS... OK"));
     #endif
