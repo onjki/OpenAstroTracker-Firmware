@@ -69,12 +69,12 @@
 #define ALT_PULLEY_TEETH 16
 
 // ── UART microstepping (firmware sets these; DIP 1 & 2 are addresses) ─────────
-#define RA_SLEW_MICROSTEPPING      8
-#define RA_TRACKING_MICROSTEPPING  256
-#define DEC_SLEW_MICROSTEPPING     8
-#define DEC_GUIDE_MICROSTEPPING    256
-#define AZ_MICROSTEPPING           16
-#define ALT_MICROSTEPPING          16
+#define RA_SLEW_MICROSTEPPING     8
+#define RA_TRACKING_MICROSTEPPING 256
+#define DEC_SLEW_MICROSTEPPING    8
+#define DEC_GUIDE_MICROSTEPPING   256
+#define AZ_MICROSTEPPING          16
+#define ALT_MICROSTEPPING         16
 
 // ── Motor current ─────────────────────────────────────────────────────────────
 // RMS ~= rating * (percent / 100) / 1.414
