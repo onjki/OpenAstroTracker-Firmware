@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.15.0](https://github.com/onjki/OpenAstroTracker-Firmware/compare/v1.14.2...v1.15.0) (2026-12-26)
+
+
+### Features
+
+* **esp32:** add MKS TinyBee board support with AutoPA ([9a317db](https://github.com/onjki/OpenAstroTracker-Firmware/commit/9a317db787f2f2ad491ac881b89fc62adb5f7d4d))
+* **esp32:** add MKS TinyBee board support with AutoPA ([f926d51](https://github.com/onjki/OpenAstroTracker-Firmware/commit/f926d519bea1358d1cfb637eea826777a336757c))
+* **esp32:** add runtime Wi-Fi settings and network scan ([#340](https://github.com/onjki/OpenAstroTracker-Firmware/issues/340)) ([42a3286](https://github.com/onjki/OpenAstroTracker-Firmware/commit/42a3286f9ea8928530be58cf2682713b7fea6528))
+* **esp32:** add TinyBee TMC UART, web UI, and browser OTA ([032e7d2](https://github.com/onjki/OpenAstroTracker-Firmware/commit/032e7d2002327b4bc09498c0d204da26ef65468a))
+* **esp32:** add Wi-Fi OTA with self-test auto-confirm and LX200 confirm ([#336](https://github.com/onjki/OpenAstroTracker-Firmware/issues/336)) ([4a994aa](https://github.com/onjki/OpenAstroTracker-Firmware/commit/4a994aa348a151796c68603f4ee7ec33c3b08a22))
+* **esp32:** interrupt-driven stepping with NEW_STEPPER_LIB, fixes stutter with Wi-Fi ([#337](https://github.com/onjki/OpenAstroTracker-Firmware/issues/337)) ([097eab6](https://github.com/onjki/OpenAstroTracker-Firmware/commit/097eab6c6c6cc6e3bf8d39dc47d9784a66089552))
+* **esp32:** map optional TinyBee E1 focus UART to GPIO19 ([4dcdeae](https://github.com/onjki/OpenAstroTracker-Firmware/commit/4dcdeae3e75de5bce4e2ba4c17445f542465b083))
+* **esp32:** polish TinyBee web UI and foolproof browser OTA ([e2c5010](https://github.com/onjki/OpenAstroTracker-Firmware/commit/e2c50108356cbb80bb1652936bd1f464f7adcee5))
+* **esp32:** polish TinyBee web UI and foolproof browser OTA ([39484d0](https://github.com/onjki/OpenAstroTracker-Firmware/commit/39484d03a8973acea1e6a84389ebf823ef54e557))
+* **rp2040:** 5 kHz stepping, hardware info, SSD1306 display, CI coverage + TMC hold-current fix ([#309](https://github.com/onjki/OpenAstroTracker-Firmware/issues/309)) ([82b8592](https://github.com/onjki/OpenAstroTracker-Firmware/commit/82b859232eca8c0e999dcfd1449656cf02449bb5))
+* **rp2040:** add support for JackW01 and BTT SKR Pico boards ([#298](https://github.com/onjki/OpenAstroTracker-Firmware/issues/298)) ([2f77d61](https://github.com/onjki/OpenAstroTracker-Firmware/commit/2f77d61fb783f7b1142534da3fbf0d5867171d5e))
+
+
+### Bug Fixes
+
+* AZ ALT drivers staying energized on 0 length moves ([#311](https://github.com/onjki/OpenAstroTracker-Firmware/issues/311)) ([42d2982](https://github.com/onjki/OpenAstroTracker-Firmware/commit/42d29825285c1be1ff0f180c3afdc10055e0352e))
+* **build:** clear espressif32 8.0.0 -Werror blockers (buffer size, binary literals) ([#319](https://github.com/onjki/OpenAstroTracker-Firmware/issues/319)) ([be86480](https://github.com/onjki/OpenAstroTracker-Firmware/commit/be86480eec993f0505f6b687db9d0802bba3ffc2))
+* **esp32:** drive TinyBee TMC UART datagrams push-pull ([01aaf29](https://github.com/onjki/OpenAstroTracker-Firmware/commit/01aaf29ba12242701b97828a9adb3d85e3329c3c))
+* **esp32:** give each TinyBee EZ2209 its own UART pin ([7973a05](https://github.com/onjki/OpenAstroTracker-Firmware/commit/7973a05f2d006846b8dd5c7a1ab7dbc94f3524e1))
+* **esp32:** route TinyBee UART TX/RX through the GPIO matrix ([6ec62e2](https://github.com/onjki/OpenAstroTracker-Firmware/commit/6ec62e265a2a2a75e85d4c05a3549f992eac7baa))
+* Fix wrong AZ values for OAE ([#320](https://github.com/onjki/OpenAstroTracker-Firmware/issues/320)) ([aa3b686](https://github.com/onjki/OpenAstroTracker-Firmware/commit/aa3b686b9ae84d70a5fb5c4393196fc15c2b9454))
+* **guiding:** guide pulses dropped during active pulses + display render delaying pulse end ([#313](https://github.com/onjki/OpenAstroTracker-Firmware/issues/313)) ([3ad0c21](https://github.com/onjki/OpenAstroTracker-Firmware/commit/3ad0c21adb27becca56bda4d51da5998018e1e07))
+* Increase MeadeResponse capacity from 64 to 128 ([#297](https://github.com/onjki/OpenAstroTracker-Firmware/issues/297)) ([7c8ef16](https://github.com/onjki/OpenAstroTracker-Firmware/commit/7c8ef16b41bfdb04a1737d2a4b582729d24fda6d))
+* **meade:** accept the unsigned site longitude INDI sends ([#304](https://github.com/onjki/OpenAstroTracker-Firmware/issues/304)) ([1c56888](https://github.com/onjki/OpenAstroTracker-Firmware/commit/1c568880b97159893c728ab494d20ab7833335a5))
+* **meade:** accept the UTC offset format INDI sends ([#303](https://github.com/onjki/OpenAstroTracker-Firmware/issues/303)) ([46289c7](https://github.com/onjki/OpenAstroTracker-Firmware/commit/46289c79f0513d5eeb35f66e9659cace09a2b595))
+* **meade:** build declination from wire components without losing the sign ([#302](https://github.com/onjki/OpenAstroTracker-Firmware/issues/302)) ([f0e89ff](https://github.com/onjki/OpenAstroTracker-Firmware/commit/f0e89ff8d873c3240b85baa8f50bf770001f33bf))
+* **meade:** keep the sign of coordinates whose degrees component is zero ([#305](https://github.com/onjki/OpenAstroTracker-Firmware/issues/305)) ([1760a95](https://github.com/onjki/OpenAstroTracker-Firmware/commit/1760a950c41fa0c7692a9144759f87fb1041b8c7))
+* **meade:** restore hemisphere conversion for DEC coordinates ([#300](https://github.com/onjki/OpenAstroTracker-Firmware/issues/300)) ([1c85a37](https://github.com/onjki/OpenAstroTracker-Firmware/commit/1c85a37c9a9d94c76fec998cb800bc3981740098))
+* **mount:** Parked status, optional RA/DEC off when parked ([#323](https://github.com/onjki/OpenAstroTracker-Firmware/issues/323)) ([9be0002](https://github.com/onjki/OpenAstroTracker-Firmware/commit/9be0002751c88de28142e88ff2d0f015a6ef9a98))
+* **mount:** southern hemisphere tracking limit, manual E/W slews and :XGC/POI targets ([#332](https://github.com/onjki/OpenAstroTracker-Firmware/issues/332)) ([f47cbcb](https://github.com/onjki/OpenAstroTracker-Firmware/commit/f47cbcbab991efd153cc224d9b1bb852f5bffd93))
+* **mount:** step TRK while it stops even when STATUS_SLEWING is set ([#334](https://github.com/onjki/OpenAstroTracker-Firmware/issues/334)) ([c3ea27e](https://github.com/onjki/OpenAstroTracker-Firmware/commit/c3ea27eb26307641fd372366b67d7d628942c252))
+* **mount:** Two fixes to RA tracking and the reported RA on OAT/OAM/OAE. ([#322](https://github.com/onjki/OpenAstroTracker-Firmware/issues/322)) ([63f88b3](https://github.com/onjki/OpenAstroTracker-Firmware/commit/63f88b3eed63d28e2a23aca2f0d5d7d0a47d5178))
+* **stability:** resolve buffer overflows, EEPROM address collision, ISR races, and memory leaks ([#281](https://github.com/onjki/OpenAstroTracker-Firmware/issues/281)) ([4b6ff1a](https://github.com/onjki/OpenAstroTracker-Firmware/commit/4b6ff1ac923d1984cd45402f46c176bd294244d7))
+* **steppers:** honour negative speed in InterruptAccelStepper::setSpeed ([#318](https://github.com/onjki/OpenAstroTracker-Firmware/issues/318)) ([6c41f8d](https://github.com/onjki/OpenAstroTracker-Firmware/commit/6c41f8dd15b85d0e203bbfb7101f1da57b895859))
+* use UTC date for LST calculation ([#312](https://github.com/onjki/OpenAstroTracker-Firmware/issues/312)) ([034b190](https://github.com/onjki/OpenAstroTracker-Firmware/commit/034b1907eae935dd23615e60c4b3e57e96f7c1c8))
+* **wifi:** keep FAIL_TO_AP mode reachable and truthful after failover ([#315](https://github.com/onjki/OpenAstroTracker-Firmware/issues/315)) ([e6c14a1](https://github.com/onjki/OpenAstroTracker-Firmware/commit/e6c14a1c9cf6aa4d2a9257ea98b5025c2df52785))
+
 ## [1.14.2](https://github.com/OpenAstroTech/OpenAstroTracker-Firmware/compare/v1.14.1...v1.14.2) (2026-11-25)
 
 
