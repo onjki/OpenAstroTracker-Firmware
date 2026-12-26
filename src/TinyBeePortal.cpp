@@ -53,41 +53,53 @@ const char kIndexHtml[] PROGMEM = R"HTML(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OAT TinyBee</title>
+<title>STELLAR // TINYBEE</title>
 <style>
-:root{--bg:#0b1018;--card:#151c28;--line:#2a364c;--txt:#e7eef8;--mut:#93a4bd;--acc:#6cb6ff;--ok:#5dce8a;--bad:#ff7b7b;--warn:#f0c36a;--chip:#101826}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-header{position:sticky;top:0;z-index:5;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(11,16,24,.94);backdrop-filter:blur(8px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.brand h1{margin:0;font-size:18px;letter-spacing:.02em}.brand .sub{color:var(--mut);font-size:12px}
-.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pill{border:1px solid var(--line);background:var(--chip);color:var(--txt);border-radius:999px;padding:5px 10px;font-size:12px;cursor:default}
-button.pill{cursor:pointer} .pill.ok{border-color:#2f6b4a;color:var(--ok)} .pill.bad{border-color:#7a3a3a;color:var(--bad)} .pill.warn{border-color:#7a6230;color:var(--warn)}
-main{padding:16px;display:grid;gap:14px;max-width:1120px;margin:0 auto}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-h2{margin:0 0 10px;font-size:15px;letter-spacing:.03em;text-transform:uppercase;color:#c9d7ea}
-label{display:block;margin:8px 0 4px;color:var(--mut);font-size:13px}
-input,button,textarea,select{font:inherit}input,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0d121b;color:var(--txt)}
-button{padding:8px 12px;border:0;border-radius:8px;background:var(--acc);color:#081018;font-weight:650;cursor:pointer}
-button.secondary{background:#243044;color:var(--txt);border:1px solid var(--line)}
+:root{--bg:#07090d;--surf:#0d1117;--bar:#131922;--line:#232c3b;--txt:#e6edf3;--mut:#7d899c;--acc:#e5a93c;--tel:#4cc9f0;--ok:#2dd4a0;--bad:#f05252;--warn:#e5a93c;--inset:inset 0 1px 0 rgba(255,255,255,.06),inset 0 8px 18px rgba(0,0,0,.35);--spec:inset 0 1px 0 rgba(255,255,255,.08)}
+html.nv{--bg:#000;--surf:#0a0000;--bar:#120000;--line:#3a1212;--txt:#c45a4a;--mut:#7a3030;--acc:#c43c2c;--tel:#c45a4a;--ok:#a33a2c;--bad:#e05040;--warn:#c45a4a;--inset:inset 0 1px 0 rgba(180,40,30,.12),inset 0 8px 18px rgba(0,0,0,.55);--spec:inset 0 1px 0 rgba(180,40,30,.16)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+body{background-image:radial-gradient(1200px 600px at 50% -10%,rgba(76,201,240,.07),transparent 55%),radial-gradient(900px 500px at 100% 0,rgba(229,169,60,.05),transparent 50%)}
+html.nv body{background-image:radial-gradient(900px 480px at 50% -8%,rgba(160,30,24,.16),transparent 58%)}
+header{position:sticky;top:0;z-index:5;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bar);box-shadow:var(--spec);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.brand h1{margin:0;font-size:15px;letter-spacing:.16em;font-weight:700}.brand .sub,.micro{color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--line);background:var(--surf);color:var(--txt);border-radius:2px;padding:5px 8px;font-size:11px;letter-spacing:.04em;cursor:default;box-shadow:var(--spec);font-variant-numeric:tabular-nums}
+button.pill{cursor:pointer} .pill.ok{border-color:#1f6b54;color:var(--ok)} .pill.bad{border-color:#7a2a2a;color:var(--bad)} .pill.warn{border-color:#7a6230;color:var(--warn)}
+html.nv .pill.ok,html.nv .pill.bad,html.nv .pill.warn{border-color:var(--line)}
+main{padding:14px;display:grid;gap:12px;max-width:1120px;margin:0 auto}
+section{background:var(--surf);border:1px solid var(--line);border-radius:2px;padding:12px;box-shadow:var(--inset)}
+h2{margin:0 0 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:650}
+label{display:block;margin:8px 0 4px;color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+input,button,textarea,select{font:inherit}input,textarea{width:100%;padding:8px 10px;border-radius:2px;border:1px solid var(--line);background:#080b10;color:var(--txt);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+html.nv input,html.nv textarea{background:#050000}
+button{padding:7px 11px;border:1px solid #8a6824;border-radius:2px;background:var(--acc);color:#140e04;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;cursor:pointer;box-shadow:var(--spec)}
+html.nv button{color:#1a0504;border-color:#6a221c}
+button.secondary{background:var(--bar);color:var(--txt);border:1px solid var(--line)}
 button:disabled{opacity:.55;cursor:not-allowed}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.muted{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-#log{height:280px;overflow:auto;background:#0b1018;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
-.banner{display:none;margin:12px 16px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
-.banner.show{display:block}.banner.ok{background:#12301f;border-color:#2f6b4a;color:var(--ok)}.banner.bad{background:#301616;border-color:#7a3a3a;color:var(--bad)}.banner.warn{background:#302612;border-color:#7a6230;color:var(--warn)}
-.bar{height:10px;background:#0d121b;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
-.bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d8fd6,#6cb6ff)}
-.hidden{display:none!important}#wifiCard .hint{margin:8px 0 0}
-@media (max-width:720px){header{padding:10px 12px}main{padding:12px}h1{font-size:16px}#log{height:220px}}
+.num,td,th,#reply,#otaMsg,#fwLine{font-variant-numeric:tabular-nums}
+#log{height:280px;overflow:auto;background:#080b10;border:1px solid var(--line);border-radius:2px;padding:8px;white-space:pre-wrap;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:inset 0 2px 8px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+html.nv #log{background:#050000;color:var(--txt)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;min-width:640px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
+th{color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.banner{display:none;margin:10px 14px 0;padding:9px 11px;border-radius:2px;border:1px solid var(--line);box-shadow:var(--spec)}
+.banner.show{display:block}.banner.ok{background:#0b1c16;border-color:#1f6b54;color:var(--ok)}.banner.bad{background:#1c0c0c;border-color:#7a2a2a;color:var(--bad)}.banner.warn{background:#1c160b;border-color:#7a6230;color:var(--warn)}
+html.nv .banner.ok,html.nv .banner.bad,html.nv .banner.warn{background:#140000;border-color:var(--line)}
+.bar{height:8px;background:#080b10;border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:10px;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bar>span{display:block;height:100%;width:0;background:var(--acc)}
+.hidden{display:none!important}#wifiCard .hint{margin:8px 0 0}code{color:var(--tel);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (max-width:720px){header{padding:10px 12px}main{padding:10px}h1{font-size:13px}#log{height:220px}}
 </style>
+<script>try{if(localStorage.getItem('stellar-tinybee-nv')==='1')document.documentElement.classList.add('nv')}catch(e){}</script>
 </head>
 <body>
 <header>
-  <div class="brand"><h1>OpenAstroTracker TinyBee</h1><div class="sub" id="fwLine">USB serial stays on 19200 baud</div></div>
+  <div class="brand"><h1>STELLAR // TINYBEE</h1><div class="sub" id="fwLine">MOUNT CONTROLLER · ESP32</div></div>
   <div class="badges">
     <button class="pill" id="wifiPill" type="button" onclick="toggleWifi()">Wi-Fi …</button>
     <span class="pill" id="mountPill">Mount …</span>
     <span class="pill" id="uartPill">UART …</span>
+    <button class="secondary" id="nvBtn" type="button" onclick="toggleNight()">Night vision</button>
     <button class="secondary" type="button" onclick="stopMotion()">Stop motion</button>
   </div>
 </header>
@@ -98,7 +110,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <h2 style="margin:0">Wi-Fi settings</h2>
       <button class="secondary" type="button" onclick="toggleWifi()">Hide</button>
     </div>
-    <div id="wifiDetail" class="muted">Loading status…</div>
+    <div id="wifiDetail" class="muted num">Loading status…</div>
     <label for="ssid">Station SSID</label>
     <input id="ssid" maxlength="32" autocomplete="off">
     <label for="psk">Station password (empty for an open network)</label>
@@ -144,6 +156,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 let logSeq=0, wifiUserToggled=false, wifiOpen=true, otaBusy=false, lastStatus=null, reconnectTimer=null, reconnectStarted=0, prevBoot=null, sawDisconnect=false;
 const logEl=document.getElementById('log');
 function $(id){return document.getElementById(id)}
+function applyNight(on){
+  document.documentElement.classList.toggle('nv', !!on);
+  try{localStorage.setItem('stellar-tinybee-nv', on?'1':'0')}catch(e){}
+  const b=$('nvBtn'); if(b) b.textContent=on?'Day vision':'Night vision';
+}
+function toggleNight(){ applyNight(!document.documentElement.classList.contains('nv')); }
+applyNight(document.documentElement.classList.contains('nv'));
 function setBanner(kind,text){const b=$('banner'); if(!text){b.className='banner'; b.textContent=''; return} b.className='banner show '+kind; b.textContent=text}
 function setWifiOpen(open){wifiOpen=open; $('wifiCard').classList.toggle('hidden', !open)}
 function toggleWifi(){wifiUserToggled=true; setWifiOpen(!wifiOpen)}
@@ -166,14 +185,14 @@ function mountSummary(s){
 }
 function renderStatus(s){
   lastStatus=s;
-  $('fwLine').textContent=(s.fw_version||'')+'  ·  USB serial 19200 baud';
+  $('fwLine').textContent='MOUNT CONTROLLER · ESP32'+(s.fw_version?('  ·  '+s.fw_version):'')+(typeof s.uptime_ms==='number'?('  ·  UP '+Math.floor(s.uptime_ms/1000)+'s'):'');
   const rssi=(s.mode==='STA' && s.rssi!=null)?('  '+s.rssi+' dBm'):'';
   $('wifiPill').textContent=(s.mode||'?')+'  '+(s.ip||'-')+rssi;
   $('wifiPill').className='pill '+(s.mode==='STA'?'ok':(s.mode==='AP'?'warn':'bad'));
   const m=mountSummary(s); $('mountPill').textContent=m.text; $('mountPill').className='pill '+m.cls;
   const u=uartSummary(s.drivers); $('uartPill').textContent=u.text; $('uartPill').className='pill '+u.cls;
-  $('wifiDetail').innerHTML='Mode: <b>'+(s.mode||'-')+'</b><br>IP: <b>'+(s.ip||'-')+'</b><br>SSID: '+(s.ssid||'-')+
-    '<br>RSSI: '+(s.rssi??'-')+' dBm<br>mDNS: oat-tinybee.local<br>AP: OAT-TinyBee / 192.168.4.1';
+  $('wifiDetail').innerHTML='Mode: <b>'+(s.mode||'-')+'</b><br>IP: <b class="num">'+(s.ip||'-')+'</b><br>SSID: '+(s.ssid||'-')+
+    '<br>RSSI: <span class="num">'+(s.rssi??'-')+'</span> dBm<br>mDNS: oat-tinybee.local<br>AP: OAT-TinyBee / 192.168.4.1';
   applyWifiLayout(s);
   const tb=$('drivers'); tb.innerHTML='';
   (s.drivers||[]).forEach(d=>{

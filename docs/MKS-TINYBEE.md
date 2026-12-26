@@ -160,10 +160,12 @@ is saved, or the join fails, it starts the fallback AP:
 | AP address | `http://192.168.4.1/` |
 | mDNS | `http://oat-tinybee.local/` |
 
-The single-page UI on port 80 shows the live log, UART driver status, Wi-Fi
-RSSI/IP, a command box (`:GVP#`, `PROBE`, and the rest of the Meade set), and
-a firmware updater (`POST /update`). USB serial stays at 19200 baud for
-Meade/OAT, so `oat-rig` over USB is unchanged.
+The single-page UI on port 80 is branded **STELLAR // TINYBEE**. It shows the
+live log, UART driver status, Wi-Fi RSSI/IP, a command box (`:GVP#`, `PROBE`,
+and the rest of the Meade set), and a firmware updater (`POST /update`). A
+header **Night vision** toggle switches the page to deep red observatory
+colours and remembers the choice in the browser. USB serial stays at 19200
+baud for Meade/OAT, so `oat-rig` over USB is unchanged.
 
 When the board is already on the station network, Wi-Fi credentials stay
 collapsed behind the header Wi-Fi pill. In fallback AP mode the Wi-Fi card
