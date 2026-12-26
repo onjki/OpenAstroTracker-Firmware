@@ -43,5 +43,6 @@ extern TinyBeeHalfDuplexPort tinyBeeUartRA;
 extern TinyBeeHalfDuplexPort tinyBeeUartDEC;
 extern TinyBeeHalfDuplexPort tinyBeeUartAZ;
 extern TinyBeeHalfDuplexPort tinyBeeUartALT;
+extern TinyBeeHalfDuplexPort tinyBeeUartFOCUS;
 
 #endif

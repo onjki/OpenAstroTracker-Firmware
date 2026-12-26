@@ -532,6 +532,10 @@ uint8_t uartPinForAxis(const char *axis)
     {
         return TINYBEE_UART_ALT_PIN;
     }
+    if ((strcmp(axis, "FOCUS") == 0) || (strcmp(axis, "FOC") == 0))
+    {
+        return TINYBEE_UART_FOCUS_PIN;
+    }
     #else
     (void) axis;
     #endif

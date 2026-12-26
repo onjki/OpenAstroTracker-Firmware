@@ -164,6 +164,7 @@ TinyBeeHalfDuplexPort tinyBeeUartRA(TINYBEE_UART_RA_PIN);
 TinyBeeHalfDuplexPort tinyBeeUartDEC(TINYBEE_UART_DEC_PIN);
 TinyBeeHalfDuplexPort tinyBeeUartAZ(TINYBEE_UART_AZ_PIN);
 TinyBeeHalfDuplexPort tinyBeeUartALT(TINYBEE_UART_ALT_PIN);
+TinyBeeHalfDuplexPort tinyBeeUartFOCUS(TINYBEE_UART_FOCUS_PIN);
 
 void tinyBeeHoldTiedUartPins()
 {

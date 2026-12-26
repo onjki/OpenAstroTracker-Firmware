@@ -17,6 +17,8 @@
  *  Stepper slot  : E0 -> ALT  (AutoPA)
  *  Drivers       : BTT EZ2209 V1.1 in TMC2209 UART mode
  *  UART pins     : RA GPIO17, DEC GPIO16, AZ GPIO18, ALT GPIO23 (each address 0)
+ *  Optional E1   : Focus UART GPIO19 / EXP2 pin 1 IO19, address 0
+ *                  (FOCUS_STEPPER_TYPE stays STEPPER_TYPE_NONE unless fitted)
  *  RA/DEC motors : STEPPERONLINE 17HM19-2004S (0.9 deg, 400 steps, 2.0 A)
  *  AZ/ALT motors : STEPPERONLINE 17ME15-1504S (0.9 deg, 400 steps, 1.5 A)
  *

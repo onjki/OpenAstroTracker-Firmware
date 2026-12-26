@@ -86,6 +86,7 @@ coils go to the 4-pin motor headers beside each driver.
 | MT_DET | 35 | Input only |
 | USART2 TX/RX | 17 / 16 | RA / DEC TMC UART (GPS unused on this build) |
 | EXP2 IO18 / IO23 | 18 / 23 | AZ / ALT TMC UART |
+| EXP2 IO19 | 19 | Optional E1 / Focus TMC UART |
 | I2C SDA/SCL | 21 / 4 | EXP1 LCD_EN / LCD_RS (gyro or SSD1306) |
 | TH1 / TB / TH2 | 36 / 39 / 34 | Analog inputs; TH2 shares jumper J2 with SD_DET |
 | 3D Touch | 2 | Output-capable only |
@@ -115,6 +116,13 @@ before the driver reply. UART runs only at boot and during on-demand probes.
 | DEC | Y | J3 pin 8 RX2 | GPIO16 | 0 |
 | AZ | Z | EXP2 pin 2 IO18 | GPIO18 | 0 |
 | ALT | E0 | EXP2 pin 6 IO23 | GPIO23 | 0 |
+| Focus (optional) | E1 | EXP2 pin 1 IO19 | GPIO19 | 0 |
+
+The default local config leaves `FOCUS_STEPPER_TYPE` as `STEPPER_TYPE_NONE`.
+Enable the focuser only when a fifth EZ2209 is fitted on E1. That driver still
+needs the same 4.7 kOhm pull-up from GPIO19 to +3.3 V. On ESP32, ALT and the
+focuser share one hardware stepper timer, so those two axes cannot pulse at
+the same time.
 
 On MKS TinyBee V1.0_003, GPIO18 is tied to GPIO14 and GPIO23 is tied to
 GPIO13. Firmware holds GPIO13 and GPIO14 as inputs so they never drive those

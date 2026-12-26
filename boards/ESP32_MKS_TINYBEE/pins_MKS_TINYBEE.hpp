@@ -26,10 +26,11 @@
  * BTT EZ2209 V1.1 leaves MS1/MS2 unconnected, so every driver is UART address 0.
  * Each axis therefore gets its own single-wire half-duplex pin, with an
  * external 4.7 kOhm pull-up to 3.3 V:
- *   RA  X   GPIO17  J3 pin 6 TX2
- *   DEC Y   GPIO16  J3 pin 8 RX2
- *   AZ  Z   GPIO18  EXP2 pin 2 IO18  (GPIO14 is tied to GPIO18; keep GPIO14 INPUT)
- *   ALT E0  GPIO23  EXP2 pin 6 IO23  (GPIO13 is tied to GPIO23; keep GPIO13 INPUT)
+ *   RA    X   GPIO17  J3 pin 6 TX2
+ *   DEC   Y   GPIO16  J3 pin 8 RX2
+ *   AZ    Z   GPIO18  EXP2 pin 2 IO18  (GPIO14 is tied to GPIO18; keep GPIO14 INPUT)
+ *   ALT   E0  GPIO23  EXP2 pin 6 IO23  (GPIO13 is tied to GPIO23; keep GPIO13 INPUT)
+ *   FOCUS E1  GPIO19  EXP2 pin 1 IO19  (optional; focuser stays disabled by default)
  *
  * Direct ESP32 inputs useful for homing (active LOW, on-board pull-ups):
  *   X-     GPIO33  (RA Hall / endstop)
@@ -70,6 +71,9 @@
 #ifndef TINYBEE_UART_ALT_PIN
     #define TINYBEE_UART_ALT_PIN 23
 #endif
+#ifndef TINYBEE_UART_FOCUS_PIN
+    #define TINYBEE_UART_FOCUS_PIN 19
+#endif
 #ifndef TINYBEE_UART_TIED_GPIO13
     #define TINYBEE_UART_TIED_GPIO13 13
 #endif
@@ -81,6 +85,7 @@ extern TinyBeeHalfDuplexPort tinyBeeUartRA;
 extern TinyBeeHalfDuplexPort tinyBeeUartDEC;
 extern TinyBeeHalfDuplexPort tinyBeeUartAZ;
 extern TinyBeeHalfDuplexPort tinyBeeUartALT;
+extern TinyBeeHalfDuplexPort tinyBeeUartFOCUS;
 
 #ifndef RA_SERIAL_PORT
     #define RA_SERIAL_PORT tinyBeeUartRA
@@ -158,10 +163,10 @@ extern TinyBeeHalfDuplexPort tinyBeeUartALT;
 #endif
 
 #ifndef FOCUS_SERIAL_PORT
-    #define FOCUS_SERIAL_PORT tinyBeeUartRA  // E1 UART is not wired on this build
+    #define FOCUS_SERIAL_PORT tinyBeeUartFOCUS
 #endif
 #ifndef FOCUS_DRIVER_ADDRESS
-    #define FOCUS_DRIVER_ADDRESS 0b00
+    #define FOCUS_DRIVER_ADDRESS 0
 #endif
 
 #define SW_SERIAL_UART 0
