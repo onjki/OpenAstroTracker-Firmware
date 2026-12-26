@@ -18,8 +18,9 @@
 #define BOARD_AVR_RAMPS         0005
 
 // ESP32 based boards
-#define BOARD_ESP32_ESP32DEV 1001
-#define BOARD_OAE_V1         1002
+#define BOARD_ESP32_ESP32DEV    1001
+#define BOARD_OAE_V1            1002
+#define BOARD_ESP32_MKS_TINYBEE 1003
 
 // RP2040 based boards (2000-2999)
 //   2101-2199: Pico family + JackW01 printer carrier board

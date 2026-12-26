@@ -16,6 +16,7 @@ PlatformIO is the build system. The project uses the Arduino framework.
 # Build for a specific board environment
 pio run -e ramps
 pio run -e esp32
+pio run -e mks_tinybee
 pio run -e mksgenlv21
 pio run -e mksgenlv2
 pio run -e mksgenlv1

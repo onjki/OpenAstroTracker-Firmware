@@ -23,6 +23,12 @@ POP_NO_WARNINGS
 #include "Utility.hpp"
 #include "EPROMStore.hpp"
 #include "a_inits.hpp"
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    #include "TinyBeeExpander.hpp"
+    #include "TinyBeeLog.hpp"
+    #include "TinyBeePortal.hpp"
+    #include "TinyBeeUart.hpp"
+#endif
 #include "LcdMenu.hpp"
 #include "LcdButtons.hpp"
 #if (INFO_DISPLAY_TYPE == INFO_DISPLAY_TYPE_I2C_SSD1306_128x64)
@@ -127,6 +133,10 @@ void setup()
     #endif
 #else
     Serial.begin(SERIAL_BAUDRATE);
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    tinybee::begin();
+    tinyBeeHoldTiedUartPins();
+    #endif
     #if defined(ARDUINO_ARCH_RP2040)
     // OATControl (and other apps using C# SerialPort) open the port with DTR=false.
     // The Philhower USB CDC SerialUSB::write() gates TX on tud_cdc_connected() which
@@ -190,7 +200,11 @@ void setup()
     GPS_SERIAL_PORT.setTX(RP2040_GPS_TX_PIN);
     GPS_SERIAL_PORT.setRX(RP2040_GPS_RX_PIN);
     #endif
+    #if defined(ESP32) && defined(GPS_SERIAL_RX_PIN) && defined(GPS_SERIAL_TX_PIN)
+    GPS_SERIAL_PORT.begin(GPS_BAUD_RATE, SERIAL_8N1, GPS_SERIAL_RX_PIN, GPS_SERIAL_TX_PIN);
+    #else
     GPS_SERIAL_PORT.begin(GPS_BAUD_RATE);
+    #endif
     #if (INFO_DISPLAY_TYPE != INFO_DISPLAY_TYPE_NONE)
     updateConsoleText(gpsLine, F("Initialize GPS... OK"));
     #endif
@@ -263,6 +277,9 @@ void setup()
     RA_SERIAL_PORT.begin(57600, SERIAL_8N1, RA_RX_PIN, RA_TX_PIN);
         #elif defined(ARDUINO_ARCH_RP2040)
     RA_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+        #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    RA_SERIAL_PORT.begin();
+    RA_SERIAL_PORT.setTimeout(15);
         #else
     RA_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
         #endif
@@ -298,6 +315,9 @@ void setup()
     DEC_SERIAL_PORT.begin(57600, SERIAL_8N1, DEC_RX_PIN, DEC_TX_PIN);
         #elif defined(ARDUINO_ARCH_RP2040)
     DEC_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+        #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    DEC_SERIAL_PORT.begin();
+    DEC_SERIAL_PORT.setTimeout(15);
         #else
     DEC_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
         #endif
@@ -319,6 +339,9 @@ void setup()
         #ifdef AZ_SERIAL_PORT
             #if defined(ARDUINO_ARCH_RP2040)
     AZ_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    AZ_SERIAL_PORT.begin();
+    AZ_SERIAL_PORT.setTimeout(15);
             #else
     AZ_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -340,6 +363,9 @@ void setup()
         #ifdef ALT_SERIAL_PORT
             #if defined(ARDUINO_ARCH_RP2040)
     ALT_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    ALT_SERIAL_PORT.begin();
+    ALT_SERIAL_PORT.setTimeout(15);
             #else
     ALT_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -359,6 +385,9 @@ void setup()
     LOG(DEBUG_FOCUS, "[FOCUS]: setup(): focus TMC2209U starting comms");
             #if defined(ARDUINO_ARCH_RP2040)
     FOCUS_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
+            #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    FOCUS_SERIAL_PORT.begin();
+    FOCUS_SERIAL_PORT.setTimeout(15);
             #else
     FOCUS_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
             #endif
@@ -486,6 +515,10 @@ void setup()
 #if (WIFI_ENABLED == 1)
     LOG(DEBUG_ANY, "[SYSTEM]: Setup Wifi...");
     wifiControl.setup();
+#endif
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    tinyBeeLogBoot("Booting OAT TinyBee firmware");
+    tinyBeePortalBegin();
 #endif
 
     int stepperLine = addConsoleText(F("Energize Steppers..."));
@@ -622,6 +655,14 @@ void setup()
 
     LOG(DEBUG_ANY, "[SYSTEM]: Energize Steppers... OK");
     updateConsoleText(stepperLine, F("Energize Steppers... OK"));
+
+#if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)                                                                                   \
+    && (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                          \
+        || AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                       \
+        || FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
+    tinyBeeLogBoot("Probing TMC2209 UART pins (missing drivers are skipped)");
+    mount.probeUartDrivers(true);
+#endif
 
     int configureLine = addConsoleText(F("Configure Mount..."));
 

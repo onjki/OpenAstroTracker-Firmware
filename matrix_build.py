@@ -32,6 +32,7 @@ RP2040_BOARDS = [
 BOARDS = AVR_BOARDS + [
     "esp32",
     "oaeboardv1",
+    "mks_tinybee",
 ] + RP2040_BOARDS
 
 STEPPER_TYPES = [
@@ -194,6 +195,60 @@ BOARD_SUPPORT = {
         ],
         "FOCUS_STEPPER_TYPE": [
             "STEPPER_TYPE_NONE"
+        ],
+    }),
+    # MKS TinyBee V1.0: ESP32-WROOM-32U, STEP/DIR through 74HC595.
+    # Matrix covers standalone STEP/DIR and TMC2209 UART on per-axis pins, plus Wi-Fi.
+    # AutoPA (AZ+ALT) is compiled in.
+    "mks_tinybee": update_dict(BUILD_FLAGS, {
+        "USE_GPS": [0],
+        "USE_GYRO_LEVEL": [0],
+        "RA_DEC_OFF_WHEN_PARKED": [0],
+        "WIFI_ENABLED": [0, 1],
+        "WIFI_MODE": [
+            "WIFI_MODE_DISABLED",
+            "WIFI_MODE_ATTEMPT_INFRASTRUCTURE_FAIL_TO_AP"
+        ],
+        "DISPLAY_TYPE": [
+            "DISPLAY_TYPE_NONE"
+        ],
+        "RA_DRIVER_TYPE": [
+            "DRIVER_TYPE_A4988_GENERIC",
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
+        ],
+        "DEC_DRIVER_TYPE": [
+            "DRIVER_TYPE_A4988_GENERIC",
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
+        ],
+        "AZ_STEPPER_TYPE": [
+            "STEPPER_TYPE_NONE",
+            "STEPPER_TYPE_ENABLED"
+        ],
+        "AZ_DRIVER_TYPE": [
+            "DRIVER_TYPE_NONE",
+            "DRIVER_TYPE_A4988_GENERIC",
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
+        ],
+        "ALT_STEPPER_TYPE": [
+            "STEPPER_TYPE_NONE",
+            "STEPPER_TYPE_ENABLED"
+        ],
+        "ALT_DRIVER_TYPE": [
+            "DRIVER_TYPE_NONE",
+            "DRIVER_TYPE_A4988_GENERIC",
+            "DRIVER_TYPE_TMC2209_STANDALONE",
+            "DRIVER_TYPE_TMC2209_UART"
+        ],
+        "FOCUS_DRIVER_TYPE": [
+            "DRIVER_TYPE_NONE",
+            "DRIVER_TYPE_TMC2209_STANDALONE"
+        ],
+        "FOCUS_STEPPER_TYPE": [
+            "STEPPER_TYPE_NONE",
+            "STEPPER_TYPE_ENABLED"
         ],
     }),
     "mksgenlv21": update_dict(BUILD_FLAGS, {
@@ -418,6 +473,14 @@ def set_support_constraints(problem):
         return True
     problem.addConstraint(mksgenl_focus_exclusivity, ["BOARD", "INFO_DISPLAY_TYPE", "FOCUS_STEPPER_TYPE"])
 
+    # ESP32 NEW_STEPPER_LIB has four hardware timers. ALT and FOCUS share TIMER_3,
+    # so the matrix never enables both axes on an ESP32 board.
+    def esp32_alt_focus_timer_exclusivity(board, alt_stepper, focus_stepper):
+        if board not in ["esp32", "oaeboardv1", "mks_tinybee"]:
+            return True
+        return not (alt_stepper != "STEPPER_TYPE_NONE" and focus_stepper != "STEPPER_TYPE_NONE")
+    problem.addConstraint(esp32_alt_focus_timer_exclusivity, ["BOARD", "ALT_STEPPER_TYPE", "FOCUS_STEPPER_TYPE"])
+
 
 # Define constraints for excluded tests
 def set_test_constraints(problem):
@@ -480,7 +543,7 @@ def set_ci_constraints(problem):
     def wifi_carrier_constraint(board, wifi_enabled, display, info_display, dec_driver, test_verify, debug_level):
         if wifi_enabled != 1:
             return True
-        if board != "esp32":
+        if board not in ["esp32", "mks_tinybee"]:
             return False
         return (
                 display == "DISPLAY_TYPE_NONE" and

@@ -181,6 +181,10 @@ class Mount
     || AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                           \
     || FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART
     bool connectToDriver(const String &driverKind, uint16_t *rmsCurrent = nullptr);
+    // Short UART probe of every configured TMC2209. Missing addresses are reported
+    // and skipped; this never disables a motor and never waits on a long retry loop.
+    void probeUartDrivers(bool printSerial);
+    String uartDriversJson();
 
 #endif
 #if RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART

@@ -201,6 +201,9 @@ void WifiControl::setup()
 
     // Keep the Wi-Fi driver from saving its own copy of the SSID and keys in NVS.
     WiFi.persistent(false);
+    #if defined(ESP32)
+    WiFi.setSleep(false);
+    #endif
 
     switch (wifiSettings.active().mode)
     {
@@ -225,6 +228,22 @@ void WifiControl::setup()
                 }
                 _infraWait = max(30000UL, networkCount * (_joinWait + 5000UL));
             }
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+            // Short non-blocking STA window so the fallback AP comes up quickly
+            // when no credentials are saved or the join fails.
+            {
+                bool haveNetwork = false;
+                for (const oat::core::wifi::Network &network : wifiSettings.active().networks)
+                {
+                    if (network.ssid[0] != '\0')
+                    {
+                        haveNetwork = true;
+                        break;
+                    }
+                }
+                _infraWait = haveNetwork ? 8000UL : 2500UL;
+            }
+    #endif
             break;
         case WIFI_MODE_DISABLED:  // Disabled
             WiFi.mode(WIFI_OFF);
@@ -249,6 +268,9 @@ void WifiControl::startInfrastructureMode()
     WiFi.setHostname(settings.hostname);
     #endif
     WiFi.mode(WIFI_STA);
+    #if defined(ESP32)
+    WiFi.setSleep(false);
+    #endif
     _joinSlot = -1;  // The loop joins the first saved network
 }
 
@@ -466,8 +488,13 @@ bool WifiControl::startAccessPointMode()
         LOG(DEBUG_WIFI, "[WIFI]: No valid AP key (8-63 characters), AP not started");
         return false;
     }
+    #if (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    IPAddress local_ip(192, 168, 4, 1);
+    IPAddress gateway(192, 168, 4, 1);
+    #else
     IPAddress local_ip(192, 168, 1, 1);
     IPAddress gateway(192, 168, 1, 1);
+    #endif
     IPAddress subnet(255, 255, 255, 0);
 
     #if defined(ESP32)
@@ -477,6 +504,9 @@ bool WifiControl::startAccessPointMode()
     // AP with an idle station interface: a scan (:XSWL#) then needs no mode change. A mode change restarts the AP
     // and drops its clients [board].
     WiFi.mode(WIFI_AP_STA);
+    #if defined(ESP32)
+    WiFi.setSleep(false);
+    #endif
     WiFi.softAPConfig(local_ip, gateway, subnet);
     if (!WiFi.softAP(settings.hostname, settings.accessPointKey))
     {
