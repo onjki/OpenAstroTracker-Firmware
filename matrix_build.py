@@ -198,7 +198,7 @@ BOARD_SUPPORT = {
         ],
     }),
     # MKS TinyBee V1.0: ESP32-WROOM-32U, STEP/DIR through 74HC595.
-    # Matrix covers standalone STEP/DIR and TMC2209 UART on Serial2, plus Wi-Fi.
+    # Matrix covers standalone STEP/DIR and TMC2209 UART on per-axis pins, plus Wi-Fi.
     # AutoPA (AZ+ALT) is compiled in.
     "mks_tinybee": update_dict(BUILD_FLAGS, {
         "USE_GPS": [0],

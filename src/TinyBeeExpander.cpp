@@ -105,6 +105,9 @@ void begin()
     __real___pinMode(TINYBEE_SR_BCK_PIN, OUTPUT);
     __real___pinMode(TINYBEE_SR_WS_PIN, OUTPUT);
     __real___pinMode(TINYBEE_SR_DATA_PIN, OUTPUT);
+    // V1.0_003 ties GPIO14 to GPIO18 and GPIO13 to GPIO23. Keep both high-Z.
+    __real___pinMode(13, INPUT);
+    __real___pinMode(14, INPUT);
     __real___digitalWrite(TINYBEE_SR_BCK_PIN, LOW);
     __real___digitalWrite(TINYBEE_SR_WS_PIN, LOW);
     __real___digitalWrite(TINYBEE_SR_DATA_PIN, LOW);

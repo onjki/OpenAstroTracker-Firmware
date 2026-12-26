@@ -31,7 +31,7 @@ Even if Arduino IDE is supported, we highly recommend using VSCode with [Platfor
 ### MKS TinyBee (ESP32)
 
 The `mks_tinybee` environment targets the Makerbase MKS TinyBee V1.0. Wiring,
-DIP-switch microstepping, AutoPA slot mapping, and USB flashing are in
+per-axis TMC UART pins, AutoPA slot mapping, and USB flashing are in
 [`docs/MKS-TINYBEE.md`](docs/MKS-TINYBEE.md). Copy
 `Configuration_local_examples/Configuration_local_mks_tinybee.hpp` to
 `Configuration_local_mks_tinybee.hpp` before building.

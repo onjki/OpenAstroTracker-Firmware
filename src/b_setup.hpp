@@ -27,6 +27,7 @@ POP_NO_WARNINGS
     #include "TinyBeeExpander.hpp"
     #include "TinyBeeLog.hpp"
     #include "TinyBeePortal.hpp"
+    #include "TinyBeeUart.hpp"
 #endif
 #include "LcdMenu.hpp"
 #include "LcdButtons.hpp"
@@ -134,6 +135,7 @@ void setup()
     Serial.begin(SERIAL_BAUDRATE);
     #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
     tinybee::begin();
+    tinyBeeHoldTiedUartPins();
     #endif
     #if defined(ARDUINO_ARCH_RP2040)
     // OATControl (and other apps using C# SerialPort) open the port with DTR=false.
@@ -276,7 +278,7 @@ void setup()
         #elif defined(ARDUINO_ARCH_RP2040)
     RA_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
         #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
-    RA_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    RA_SERIAL_PORT.begin();
     RA_SERIAL_PORT.setTimeout(15);
         #else
     RA_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
@@ -314,7 +316,7 @@ void setup()
         #elif defined(ARDUINO_ARCH_RP2040)
     DEC_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
         #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
-    DEC_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    DEC_SERIAL_PORT.begin();
     DEC_SERIAL_PORT.setTimeout(15);
         #else
     DEC_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
@@ -338,7 +340,7 @@ void setup()
             #if defined(ARDUINO_ARCH_RP2040)
     AZ_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
             #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
-    AZ_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    AZ_SERIAL_PORT.begin();
     AZ_SERIAL_PORT.setTimeout(15);
             #else
     AZ_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
@@ -362,7 +364,7 @@ void setup()
             #if defined(ARDUINO_ARCH_RP2040)
     ALT_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
             #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
-    ALT_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    ALT_SERIAL_PORT.begin();
     ALT_SERIAL_PORT.setTimeout(15);
             #else
     ALT_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
@@ -384,7 +386,7 @@ void setup()
             #if defined(ARDUINO_ARCH_RP2040)
     FOCUS_SERIAL_PORT.begin(115200);  // TMCStepper requires 115200 baud on RP2040
             #elif defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
-    FOCUS_SERIAL_PORT.begin(57600, SERIAL_8N1, TINYBEE_UART_RX_PIN, TINYBEE_UART_TX_PIN);
+    FOCUS_SERIAL_PORT.begin();
     FOCUS_SERIAL_PORT.setTimeout(15);
             #else
     FOCUS_SERIAL_PORT.begin(57600);  // Start HardwareSerial comms with driver
@@ -658,7 +660,7 @@ void setup()
     && (RA_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || DEC_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                          \
         || AZ_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART || ALT_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART                                       \
         || FOCUS_DRIVER_TYPE == DRIVER_TYPE_TMC2209_UART)
-    tinyBeeLogBoot("Probing TMC2209 UART addresses (missing drivers are skipped)");
+    tinyBeeLogBoot("Probing TMC2209 UART pins (missing drivers are skipped)");
     mount.probeUartDrivers(true);
 #endif
 

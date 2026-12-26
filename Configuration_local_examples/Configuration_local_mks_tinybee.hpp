@@ -16,7 +16,7 @@
  *  Stepper slot  : Z  -> AZ   (AutoPA)
  *  Stepper slot  : E0 -> ALT  (AutoPA)
  *  Drivers       : BTT EZ2209 V1.1 in TMC2209 UART mode
- *  UART bus      : Serial2, J3 pin 6 TX2=GPIO17 through 1 kOhm, J3 pin 8 RX2=GPIO16
+ *  UART pins     : RA GPIO17, DEC GPIO16, AZ GPIO18, ALT GPIO23 (each address 0)
  *  RA/DEC motors : STEPPERONLINE 17HM19-2004S (0.9 deg, 400 steps, 2.0 A)
  *  AZ/ALT motors : STEPPERONLINE 17ME15-1504S (0.9 deg, 400 steps, 1.5 A)
  *
@@ -43,18 +43,17 @@
 #define FOCUS_STEPPER_TYPE STEPPER_TYPE_NONE
 
 // ── Stepper driver types ──────────────────────────────────────────────────────
-// BTT EZ2209 V1.1 on the EZ-Driver Connector V1.0, UART addresses from DIP 1 & 2.
+// BTT EZ2209 V1.1 leaves MS1/MS2 unconnected, so every driver is UART address 0.
+// Each axis uses its own single-wire pin with a 4.7 kOhm pull-up to 3.3 V.
 #define RA_DRIVER_TYPE  DRIVER_TYPE_TMC2209_UART
 #define DEC_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
 #define AZ_DRIVER_TYPE  DRIVER_TYPE_TMC2209_UART
 #define ALT_DRIVER_TYPE DRIVER_TYPE_TMC2209_UART
 
-// UART addresses matching TinyBee DIP switches 1 & 2 (switch 3 OFF):
-//   RA/X = 0, DEC/Y = 1, AZ/Z = 2, ALT/E0 = 3
 #define RA_DRIVER_ADDRESS  0
-#define DEC_DRIVER_ADDRESS 1
-#define AZ_DRIVER_ADDRESS  2
-#define ALT_DRIVER_ADDRESS 3
+#define DEC_DRIVER_ADDRESS 0
+#define AZ_DRIVER_ADDRESS  0
+#define ALT_DRIVER_ADDRESS 0
 
 // ── Steps per revolution (0.9 deg motor = 400 full steps/rev) ─────────────────
 #define RA_STEPPER_SPR  400
@@ -68,7 +67,7 @@
 #define AZ_PULLEY_TEETH  16
 #define ALT_PULLEY_TEETH 16
 
-// ── UART microstepping (firmware sets these; DIP 1 & 2 are addresses) ─────────
+// ── UART microstepping (firmware sets these over UART) ───────────────────────
 #define RA_SLEW_MICROSTEPPING     8
 #define RA_TRACKING_MICROSTEPPING 256
 #define DEC_SLEW_MICROSTEPPING    8
@@ -101,7 +100,7 @@
 #define RA_HOMING_SENSOR_PIN          33
 #define RA_HOMING_SENSOR_ACTIVE_STATE LOW
 
-// ── GPS shares Serial2 with TMC UART, so leave GPS off ────────────────────────
+// ── GPS uses GPIO16/17, which are DEC/RA UART on this build ───────────────────
 #define USE_GPS 0
 
 // ── Optional gyro on I2C (SDA GPIO21, SCL GPIO4 on EXP1) ──────────────────────

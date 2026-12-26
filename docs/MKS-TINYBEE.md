@@ -84,7 +84,8 @@ coils go to the 4-pin motor headers beside each driver.
 | Y- | 32 | DEC Hall / endstop, active LOW, pull-up |
 | Z- | 22 | Spare active-LOW input |
 | MT_DET | 35 | Input only |
-| USART2 TX/RX | 17 / 16 | GPS, or TMC UART after the bodge below |
+| USART2 TX/RX | 17 / 16 | RA / DEC TMC UART (GPS unused on this build) |
+| EXP2 IO18 / IO23 | 18 / 23 | AZ / ALT TMC UART |
 | I2C SDA/SCL | 21 / 4 | EXP1 LCD_EN / LCD_RS (gyro or SSD1306) |
 | TH1 / TB / TH2 | 36 / 39 / 34 | Analog inputs; TH2 shares jumper J2 with SD_DET |
 | 3D Touch | 2 | Output-capable only |
@@ -99,29 +100,28 @@ chain. Current, microsteps, and stealthChop/spreadCycle are set over UART.
 
 ### UART wiring
 
-Single-wire half-duplex bus on `Serial2`:
+BTT EZ2209 V1.0/V1.1 leaves `MS1_AD0` and `MS2_AD1` unconnected, so every
+module is locked to UART address 0. Each axis therefore uses its own
+single-wire half-duplex pin. Fit an external 4.7 kOhm pull-up from each UART
+pin to +3.3 V. Firmware remaps one hardware UART onto the active pin; UART
+runs only at boot and during on-demand probes.
 
-| TinyBee | ESP32 | Connection |
-|---|---|---|
-| J3 pin 6 TX2 | GPIO17 | Through a 1 kOhm resistor to the shared CS/PDN_UART bus |
-| J3 pin 8 RX2 | GPIO16 | Direct to the same shared CS/PDN_UART bus |
+| Axis | Slot | TinyBee | ESP32 | Address |
+|---|---|---|---|---|
+| RA | X | J3 pin 6 TX2 | GPIO17 | 0 |
+| DEC | Y | J3 pin 8 RX2 | GPIO16 | 0 |
+| AZ | Z | EXP2 pin 2 IO18 | GPIO18 | 0 |
+| ALT | E0 | EXP2 pin 6 IO23 | GPIO23 | 0 |
+
+On MKS TinyBee V1.0_003, GPIO18 is tied to GPIO14 and GPIO23 is tied to
+GPIO13. Firmware holds GPIO13 and GPIO14 as inputs so they never drive those
+UART lines.
 
 `R_SENSE` is `0.110f` for the BTT EZ2209 V1.1.
 
-### UART addresses
-
-DIP switches 1 and 2 set the address. Leave switch 3 OFF.
-
-| Axis | Slot | Address | DIP 1 | DIP 2 |
-|---|---|---|---|---|
-| RA | X | 0 | OFF | OFF |
-| DEC | Y | 1 | ON | OFF |
-| AZ | Z | 2 | OFF | ON |
-| ALT | E0 | 3 | ON | ON |
-
 A first test with only the X/RA driver plugged in is supported. Missing
-addresses 1, 2, and 3 are probed with a short timeout, logged, and skipped.
-Boot continues and STEP/DIR motion stays enabled.
+drivers are probed with a short timeout, logged, and skipped. Boot continues
+and STEP/DIR motion stays enabled.
 
 ### Motor currents
 
@@ -154,8 +154,9 @@ RSSI/IP, a command box (`:GVP#`, `PROBE`, and the rest of the Meade set), and
 a firmware updater (`POST /update`). USB serial stays at 19200 baud for
 Meade/OAT, so `oat-rig` over USB is unchanged.
 
-Stop tracking and slews before a browser update. After the first USB flash,
-later images can be uploaded as `oat-mks-tinybee-uart-app.bin`.
+**Stop tracking / motion** sends `:MT0#` then `:Q#`. Use it before saving
+Wi-Fi or uploading an OTA `.bin`. After the first USB flash, later images can
+be uploaded as `oat-mks-tinybee-uart-app.bin`.
 
 ## AutoPA
 

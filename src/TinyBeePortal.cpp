@@ -68,13 +68,14 @@ progress{width:100%;height:14px}
     <input id="ssid" maxlength="32" autocomplete="off">
     <label for="psk">Station password (empty for an open network)</label>
     <input id="psk" maxlength="63" type="password" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button onclick="stopMotion()">Stop tracking / motion</button></div>
     <div class="row" style="margin-top:10px"><button onclick="saveWifi()">Save Wi-Fi and restart</button></div>
     <p class="muted">Saved in ESP32 NVS. If the station join fails, the fallback AP <b>OAT-TinyBee</b> comes back at 192.168.4.1.</p>
   </section>
   <section>
     <h2>TMC2209 UART</h2>
-    <table><thead><tr><th>Axis</th><th>Addr</th><th>Status</th><th>RMS</th><th>IRUN</th><th>µsteps</th><th>IFCNT</th><th>DRV_STATUS</th></tr></thead>
-    <tbody id="drivers"><tr><td colspan="8" class="muted">Waiting for probe…</td></tr></tbody></table>
+    <table><thead><tr><th>Axis</th><th>GPIO</th><th>Addr</th><th>Status</th><th>RMS</th><th>IRUN</th><th>µsteps</th><th>IFCNT</th><th>DRV_STATUS</th></tr></thead>
+    <tbody id="drivers"><tr><td colspan="9" class="muted">Waiting for probe…</td></tr></tbody></table>
     <div class="row" style="margin-top:10px"><button onclick="probe()">Probe UART now</button></div>
   </section>
   <section>
@@ -88,6 +89,7 @@ progress{width:100%;height:14px}
   <section>
     <h2>Firmware Update</h2>
     <p class="muted">Upload <code>oat-mks-tinybee-uart-app.bin</code>. Stop tracking and slews first. The board reboots after a verified write.</p>
+    <div class="row" style="margin-top:10px"><button onclick="stopMotion()">Stop tracking / motion</button></div>
     <input id="fw" type="file" accept=".bin">
     <div class="row" style="margin-top:10px"><button onclick="uploadFw()">Upload firmware</button></div>
     <progress id="prog" max="100" value="0"></progress>
@@ -107,12 +109,12 @@ async function refresh(){
     const tb=$('drivers'); tb.innerHTML='';
     (s.drivers||[]).forEach(d=>{
       const tr=document.createElement('tr');
-      tr.innerHTML='<td>'+d.axis+'</td><td>'+d.address+'</td><td class="'+(d.detected?'ok':'bad')+'">'+(d.detected?'connected':'not detected')+
+      tr.innerHTML='<td>'+d.axis+'</td><td>'+(d.pin?('GPIO'+d.pin):'-')+'</td><td>'+d.address+'</td><td class="'+(d.detected?'ok':'bad')+'">'+(d.detected?'connected':'not detected')+
         '</td><td>'+(d.detected?d.rms+' mA':'-')+'</td><td>'+(d.detected?d.irun:'-')+'</td><td>'+(d.detected?d.microsteps:'-')+
         '</td><td>'+(d.detected?d.ifcnt:'-')+'</td><td>'+(d.detected?('0x'+Number(d.drvStatus).toString(16)):'-')+'</td>';
       tb.appendChild(tr);
     });
-    if(!(s.drivers||[]).length) tb.innerHTML='<tr><td colspan="8" class="muted">UART drivers are not compiled in</td></tr>';
+    if(!(s.drivers||[]).length) tb.innerHTML='<tr><td colspan="9" class="muted">UART drivers are not compiled in</td></tr>';
   }catch(e){$('wifiLine').textContent='Status unavailable'}
   try{
     const r=await (await fetch('/api/log?from='+logSeq)).json();
@@ -130,6 +132,16 @@ async function sendCmd(){
 }
 async function probe(){
   $('reply').textContent=await (await fetch('/api/probe',{method:'POST'})).text();
+  refresh();
+}
+async function stopMotion(){
+  let text='';
+  for (const cmd of [':MT0#', ':Q#']) {
+    const body=new URLSearchParams({cmd});
+    const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+    text+=(await r.text())+'\n';
+  }
+  $('reply').textContent=text.trim();
   refresh();
 }
 async function saveWifi(){

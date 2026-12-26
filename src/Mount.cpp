@@ -32,6 +32,7 @@ POP_NO_WARNINGS
 
 #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
     #include "TinyBeeLog.hpp"
+    #include "TinyBeeUart.hpp"
 #endif
 
 // slewStatus()
@@ -502,6 +503,7 @@ namespace
 struct UartProbeResult {
     const char *axis;
     uint8_t address;
+    uint8_t pin;
     bool configured;
     bool detected;
     uint8_t ifcnt;
@@ -510,6 +512,31 @@ struct UartProbeResult {
     uint16_t irun;
     uint16_t microsteps;
 };
+
+uint8_t uartPinForAxis(const char *axis)
+{
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    if (strcmp(axis, "RA") == 0)
+    {
+        return TINYBEE_UART_RA_PIN;
+    }
+    if (strcmp(axis, "DEC") == 0)
+    {
+        return TINYBEE_UART_DEC_PIN;
+    }
+    if (strcmp(axis, "AZ") == 0)
+    {
+        return TINYBEE_UART_AZ_PIN;
+    }
+    if (strcmp(axis, "ALT") == 0)
+    {
+        return TINYBEE_UART_ALT_PIN;
+    }
+    #else
+    (void) axis;
+    #endif
+    return 0;
+}
 
 bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
 {
@@ -548,13 +575,41 @@ bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
 
 void addUartProbeResult(UartProbeResult *results, size_t &count, const char *axis, uint8_t address, TMC2209Stepper *driver)
 {
-    results[count] = {axis, address, false, false, 0, 0, 0, 0, 0};
+    results[count] = {axis, address, uartPinForAxis(axis), false, false, 0, 0, 0, 0, 0};
     probeOneUartDriver(driver, results[count]);
     count++;
 }
 
 void formatUartProbeLine(const UartProbeResult &result, char *line, size_t lineSize)
 {
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+    if (!result.configured)
+    {
+        snprintf(line, lineSize, "UART %s GPIO%u addr %u: driver object missing", result.axis, result.pin, result.address);
+        return;
+    }
+    if (!result.detected)
+    {
+        snprintf(line,
+                 lineSize,
+                 "UART %s GPIO%u addr %u: not detected (STEP/DIR motion still enabled)",
+                 result.axis,
+                 result.pin,
+                 result.address);
+        return;
+    }
+    snprintf(line,
+             lineSize,
+             "UART %s GPIO%u addr %u: detected IFCNT=%u DRV_STATUS=0x%08lX IRUN=%u RMS=%umA uSteps=%u",
+             result.axis,
+             result.pin,
+             result.address,
+             result.ifcnt,
+             static_cast<unsigned long>(result.drvStatus),
+             result.irun,
+             result.rmsCurrent,
+             result.microsteps);
+    #else
     if (!result.configured)
     {
         snprintf(line, lineSize, "UART %s addr %u: driver object missing", result.axis, result.address);
@@ -575,6 +630,7 @@ void formatUartProbeLine(const UartProbeResult &result, char *line, size_t lineS
              result.irun,
              result.rmsCurrent,
              result.microsteps);
+    #endif
 }
 }  // namespace
 
@@ -651,6 +707,8 @@ String Mount::uartDriversJson()
         json += results[i].axis;
         json += "\",\"address\":";
         json += String(results[i].address);
+        json += ",\"pin\":";
+        json += String(results[i].pin);
         json += ",\"detected\":";
         json += results[i].detected ? "true" : "false";
         json += ",\"ifcnt\":";

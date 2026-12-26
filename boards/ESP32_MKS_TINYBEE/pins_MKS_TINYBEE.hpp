@@ -23,11 +23,13 @@
  *   E0 -> ALT  (AutoPA)
  *   E1 -> optional focuser
  *
- * TMC2209 UART uses a shared single-wire bus on Serial2:
- *   J3 pin 6 TX2 = GPIO17 through a 1 kOhm resistor
- *   J3 pin 8 RX2 = GPIO16 direct to the shared CS/PDN_UART line
- * DIP switches 1 and 2 select the UART address; switch 3 stays OFF.
- * Addresses: RA/X = 0, DEC/Y = 1, AZ/Z = 2, ALT/E0 = 3.
+ * BTT EZ2209 V1.1 leaves MS1/MS2 unconnected, so every driver is UART address 0.
+ * Each axis therefore gets its own single-wire half-duplex pin, with an
+ * external 4.7 kOhm pull-up to 3.3 V:
+ *   RA  X   GPIO17  J3 pin 6 TX2
+ *   DEC Y   GPIO16  J3 pin 8 RX2
+ *   AZ  Z   GPIO18  EXP2 pin 2 IO18  (GPIO14 is tied to GPIO18; keep GPIO14 INPUT)
+ *   ALT E0  GPIO23  EXP2 pin 6 IO23  (GPIO13 is tied to GPIO23; keep GPIO13 INPUT)
  *
  * Direct ESP32 inputs useful for homing (active LOW, on-board pull-ups):
  *   X-     GPIO33  (RA Hall / endstop)
@@ -56,18 +58,35 @@
     #define RA_DIAG_PIN 33  // X- endstop, usable as RA Hall input
 #endif
 
-// Shared TMC UART bus on Serial2 (RX GPIO16, TX GPIO17).
-#ifndef TINYBEE_UART_RX_PIN
-    #define TINYBEE_UART_RX_PIN 16
+#ifndef TINYBEE_UART_RA_PIN
+    #define TINYBEE_UART_RA_PIN 17
 #endif
-#ifndef TINYBEE_UART_TX_PIN
-    #define TINYBEE_UART_TX_PIN 17
+#ifndef TINYBEE_UART_DEC_PIN
+    #define TINYBEE_UART_DEC_PIN 16
 #endif
+#ifndef TINYBEE_UART_AZ_PIN
+    #define TINYBEE_UART_AZ_PIN 18
+#endif
+#ifndef TINYBEE_UART_ALT_PIN
+    #define TINYBEE_UART_ALT_PIN 23
+#endif
+#ifndef TINYBEE_UART_TIED_GPIO13
+    #define TINYBEE_UART_TIED_GPIO13 13
+#endif
+#ifndef TINYBEE_UART_TIED_GPIO14
+    #define TINYBEE_UART_TIED_GPIO14 14
+#endif
+class TinyBeeHalfDuplexPort;
+extern TinyBeeHalfDuplexPort tinyBeeUartRA;
+extern TinyBeeHalfDuplexPort tinyBeeUartDEC;
+extern TinyBeeHalfDuplexPort tinyBeeUartAZ;
+extern TinyBeeHalfDuplexPort tinyBeeUartALT;
+
 #ifndef RA_SERIAL_PORT
-    #define RA_SERIAL_PORT Serial2
+    #define RA_SERIAL_PORT tinyBeeUartRA
 #endif
 #ifndef RA_DRIVER_ADDRESS
-    #define RA_DRIVER_ADDRESS 0b00
+    #define RA_DRIVER_ADDRESS 0
 #endif
 
 // ── DEC axis (Y slot) ────────────────────────────────────────────────────────
@@ -85,10 +104,10 @@
 #endif
 
 #ifndef DEC_SERIAL_PORT
-    #define DEC_SERIAL_PORT Serial2
+    #define DEC_SERIAL_PORT tinyBeeUartDEC
 #endif
 #ifndef DEC_DRIVER_ADDRESS
-    #define DEC_DRIVER_ADDRESS 0b01
+    #define DEC_DRIVER_ADDRESS 0
 #endif
 
 // ── AZ axis (Z slot, AutoPA) ─────────────────────────────────────────────────
@@ -103,10 +122,10 @@
 #endif
 
 #ifndef AZ_SERIAL_PORT
-    #define AZ_SERIAL_PORT Serial2
+    #define AZ_SERIAL_PORT tinyBeeUartAZ
 #endif
 #ifndef AZ_DRIVER_ADDRESS
-    #define AZ_DRIVER_ADDRESS 0b10
+    #define AZ_DRIVER_ADDRESS 0
 #endif
 
 // ── ALT axis (E0 slot, AutoPA) ───────────────────────────────────────────────
@@ -121,10 +140,10 @@
 #endif
 
 #ifndef ALT_SERIAL_PORT
-    #define ALT_SERIAL_PORT Serial2
+    #define ALT_SERIAL_PORT tinyBeeUartALT
 #endif
 #ifndef ALT_DRIVER_ADDRESS
-    #define ALT_DRIVER_ADDRESS 0b11
+    #define ALT_DRIVER_ADDRESS 0
 #endif
 
 // ── Optional focuser (E1 slot) ───────────────────────────────────────────────
@@ -139,7 +158,7 @@
 #endif
 
 #ifndef FOCUS_SERIAL_PORT
-    #define FOCUS_SERIAL_PORT Serial2
+    #define FOCUS_SERIAL_PORT tinyBeeUartRA  // E1 UART is not wired on this build
 #endif
 #ifndef FOCUS_DRIVER_ADDRESS
     #define FOCUS_DRIVER_ADDRESS 0b00
@@ -167,7 +186,7 @@
     #define TINYBEE_MT_DET_PIN 35
 #endif
 
-// ── GPS on USART2 (conflicts with a TMC UART bodge on the same port) ─────────
+// ── GPS on USART2 (GPIO16/17 are DEC/RA UART on this build) ──────────────────
 #ifndef GPS_SERIAL_PORT
     #define GPS_SERIAL_PORT Serial2
 #endif
