@@ -160,14 +160,26 @@ is saved, or the join fails, it starts the fallback AP:
 | AP address | `http://192.168.4.1/` |
 | mDNS | `http://oat-tinybee.local/` |
 
-The single-page UI on port 80 shows the live log, UART driver status, Wi-Fi
-RSSI/IP, a command box (`:GVP#`, `PROBE`, and the rest of the Meade set), and
-a firmware updater (`POST /update`). USB serial stays at 19200 baud for
-Meade/OAT, so `oat-rig` over USB is unchanged.
+The single-page UI on port 80 is branded **STELLAR // TINYBEE**. It shows the
+live log, UART driver status, Wi-Fi RSSI/IP, a command box (`:GVP#`, `PROBE`,
+and the rest of the Meade set), and a firmware updater (`POST /update`). A
+header **Night vision** toggle switches the page to deep red observatory
+colours and remembers the choice in the browser. USB serial stays at 19200
+baud for Meade/OAT, so `oat-rig` over USB is unchanged.
 
-**Stop tracking / motion** sends `:MT0#` then `:Q#`. Use it before saving
-Wi-Fi or uploading an OTA `.bin`. After the first USB flash, later images can
-be uploaded as `oat-mks-tinybee-uart-app.bin`.
+When the board is already on the station network, Wi-Fi credentials stay
+collapsed behind the header Wi-Fi pill. In fallback AP mode the Wi-Fi card
+opens automatically.
+
+**Stop motion** in the header still sends `:MT0#` then `:Q#` if you want a
+manual halt. A browser firmware update does not need that click: the UI and
+firmware both check that the file is an ESP32 app `.bin` (first byte `0xE9`)
+before tracking is stopped or flash is erased. A merged `0x0` USB image is
+rejected and tracking continues. After a verified write the page waits for
+the TinyBee to reboot and come back online.
+
+After the first USB flash, later images can be uploaded as
+`oat-mks-tinybee-uart-app.bin`.
 
 ## AutoPA
 
@@ -203,7 +215,9 @@ esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash 0x0 oat-mks-tinybee-uart
 
 That merged file contains the bootloader, the 8 MB dual-app OTA partition
 table, `boot_app0`, and the application. Later updates use the browser
-Firmware Update form and `oat-mks-tinybee-uart-app.bin`.
+Firmware Update form and `oat-mks-tinybee-uart-app.bin`. The merged image is
+for USB only; the updater rejects it because it does not start with the ESP32
+app magic byte.
 
 `:XGM#` reports `ESP32` as the hardware type. AUTO_AZ_ALT appears in the same
 reply when both AutoPA axes are compiled in.
