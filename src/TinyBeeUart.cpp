@@ -5,6 +5,7 @@
     #include "TinyBeeUart.hpp"
 
     #include <driver/gpio.h>
+    #include <driver/uart.h>
     #include <esp_rom_gpio.h>
     #include <soc/gpio_pins.h>
     #include <soc/gpio_sig_map.h>
@@ -15,8 +16,12 @@ namespace
 constexpr uint32_t kBaud      = 57600;
 constexpr uint8_t kTiedGpio13 = TINYBEE_UART_TIED_GPIO13;
 constexpr uint8_t kTiedGpio14 = TINYBEE_UART_TIED_GPIO14;
+constexpr uint8_t kTmcSync    = 0x05;
 int8_t gActivePin             = -1;
 bool gUartStarted             = false;
+bool gTxPushPullActive        = false;
+uint8_t gTxIndex              = 0;
+uint8_t gExpectedLen          = 0;
 
 void holdTiedPins()
 {
@@ -29,6 +34,70 @@ void drainRx()
     while (Serial2.available() > 0)
     {
         Serial2.read();
+    }
+}
+
+void setPadDriver(uint8_t pin, uint8_t openDrain)
+{
+    // Change only pad_driver. gpio_set_direction() would disconnect U2TXD.
+    GPIO.pin[pin].pad_driver = openDrain;
+}
+
+void beginPushPullTx()
+{
+    if (gActivePin < 0)
+    {
+        return;
+    }
+    // TinyBee VCC_IO is +5 V. Open-drain idle is about 2.66 V, below the
+    // EZ2209 HIGH threshold, so every transmitted 1 bit must be push-pull 3.3 V.
+    setPadDriver(static_cast<uint8_t>(gActivePin), 0);
+    gTxPushPullActive = true;
+}
+
+void finishPushPullTx()
+{
+    if (!gTxPushPullActive)
+    {
+        return;
+    }
+
+    // Default Serial2 TX buffer is FIFO-only. uart_write_bytes() returns once
+    // the bytes are in the FIFO; uart_wait_tx_done() waits through the stop bit.
+    // Serial2.flush() also waits on uart_ll_is_tx_idle(), including st_utx_out.
+    uart_wait_tx_done(UART_NUM_2, pdMS_TO_TICKS(10));
+    if (gActivePin >= 0)
+    {
+        setPadDriver(static_cast<uint8_t>(gActivePin), 1);
+    }
+    gTxPushPullActive = false;
+    gTxIndex          = 0;
+    gExpectedLen      = 0;
+}
+
+void noteTransmittedByte(uint8_t value)
+{
+    if (gTxIndex == 0)
+    {
+        if (value != kTmcSync)
+        {
+            finishPushPullTx();
+            return;
+        }
+        gExpectedLen = 4;
+        gTxIndex     = 1;
+        return;
+    }
+
+    if (gTxIndex == 2)
+    {
+        gExpectedLen = ((value & 0x80) != 0) ? 8 : 4;
+    }
+
+    gTxIndex++;
+    if (gTxIndex >= gExpectedLen)
+    {
+        finishPushPullTx();
     }
 }
 
@@ -60,10 +129,10 @@ void attachHalfDuplexPin(uint8_t pin)
     esp_rom_gpio_connect_out_signal(pin, U2TXD_OUT_IDX, false, false);
     esp_rom_gpio_connect_in_signal(pin, U2RXD_IN_IDX, false);
 
-    // oen_sel=0 lets U2TXD own output-enable. pad_driver=1 is open-drain, so TX
-    // pulls low for 0 and releases to Hi-Z for idle/1 while RX keeps sampling.
+    // oen_sel=0 lets U2TXD own output-enable. Idle stays open-drain so the
+    // EZ2209 can pull the line low for its reply.
     GPIO.func_out_sel_cfg[pin].oen_sel = 0;
-    GPIO.pin[pin].pad_driver           = 1;
+    setPadDriver(pin, 1);
 }
 
 bool startSerial2()
@@ -124,6 +193,7 @@ void TinyBeeHalfDuplexPort::select()
         return;
     }
 
+    finishPushPullTx();
     Serial2.flush();
     drainRx();
     if (gActivePin >= 0)
@@ -140,37 +210,59 @@ void TinyBeeHalfDuplexPort::select()
 int TinyBeeHalfDuplexPort::available()
 {
     select();
+    finishPushPullTx();
     return Serial2.available();
 }
 
 int TinyBeeHalfDuplexPort::read()
 {
     select();
+    finishPushPullTx();
     return Serial2.read();
 }
 
 int TinyBeeHalfDuplexPort::peek()
 {
     select();
+    finishPushPullTx();
     return Serial2.peek();
 }
 
 void TinyBeeHalfDuplexPort::flush()
 {
     select();
+    finishPushPullTx();
     Serial2.flush();
 }
 
 size_t TinyBeeHalfDuplexPort::write(uint8_t value)
 {
     select();
-    return Serial2.write(value);
+    beginPushPullTx();
+    const size_t written = Serial2.write(value);
+    if (written == 1)
+    {
+        noteTransmittedByte(value);
+    }
+    else
+    {
+        finishPushPullTx();
+    }
+    return written;
 }
 
 size_t TinyBeeHalfDuplexPort::write(const uint8_t *buffer, size_t size)
 {
-    select();
-    return Serial2.write(buffer, size);
+    size_t written = 0;
+    for (size_t i = 0; i < size; ++i)
+    {
+        if (write(buffer[i]) != 1)
+        {
+            break;
+        }
+        written++;
+    }
+    return written;
 }
 
 int TinyBeeHalfDuplexPort::availableForWrite()

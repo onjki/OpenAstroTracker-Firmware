@@ -103,9 +103,11 @@ chain. Current, microsteps, and stealthChop/spreadCycle are set over UART.
 BTT EZ2209 V1.0/V1.1 leaves `MS1_AD0` and `MS2_AD1` unconnected, so every
 module is locked to UART address 0. Each axis therefore uses its own
 single-wire half-duplex pin. Fit an external 4.7 kOhm pull-up from each UART
-pin to +3.3 V. Firmware routes `U2TXD` and `U2RXD` onto the active pin through
-the GPIO matrix, open-drain, so TX and RX share that wire. UART runs only at
-boot and during on-demand probes.
+pin to +3.3 V. TinyBee stepper `VCC_IO` is +5 V, and the EZ2209 `PDN_UART`
+pin has a 20 kOhm pulldown, so open-drain idle sits near 2.66 V. Firmware
+routes `U2TXD` and `U2RXD` onto the active pin through the GPIO matrix, drives
+each TMC datagram push-pull at 3.3 V, then releases the pad to open-drain
+before the driver reply. UART runs only at boot and during on-demand probes.
 
 | Axis | Slot | TinyBee | ESP32 | Address |
 |---|---|---|---|---|

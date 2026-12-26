@@ -538,7 +538,7 @@ uint8_t uartPinForAxis(const char *axis)
     return 0;
 }
 
-bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
+bool probeOneUartDriver(const char *axis, TMC2209Stepper *driver, UartProbeResult &out)
 {
     out.configured = (driver != nullptr);
     out.detected   = false;
@@ -561,6 +561,17 @@ bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
     }
     if (connection != 0)
     {
+    #if defined(ESP32) && (BOARD == BOARD_ESP32_MKS_TINYBEE)
+        // TMCStepper: 1 = DRV_STATUS 0xFFFFFFFF, 2 = DRV_STATUS 0x00000000.
+        tinyBeeLogf("UART %s test_connection=%u%s",
+                    axis,
+                    connection,
+                    (connection == 1)   ? " (DRV_STATUS=0xFFFFFFFF)"
+                    : (connection == 2) ? " (DRV_STATUS=0x00000000)"
+                                        : "");
+    #else
+        (void) axis;
+    #endif
         return false;
     }
 
@@ -576,7 +587,7 @@ bool probeOneUartDriver(TMC2209Stepper *driver, UartProbeResult &out)
 void addUartProbeResult(UartProbeResult *results, size_t &count, const char *axis, uint8_t address, TMC2209Stepper *driver)
 {
     results[count] = {axis, address, uartPinForAxis(axis), false, false, 0, 0, 0, 0, 0};
-    probeOneUartDriver(driver, results[count]);
+    probeOneUartDriver(axis, driver, results[count]);
     count++;
 }
 

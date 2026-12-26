@@ -9,7 +9,8 @@
 
 // One half-duplex UART pin per EZ2209. Every driver stays at address 0 because
 // BTT left MS1/MS2 unconnected. Serial2 TX and RX are matrix-routed onto the
-// active pin. UART runs only at boot and during on-demand probes.
+// active pin. Datagrams are sent push-pull, then the pad returns to open-drain
+// before the driver reply. UART runs only at boot and during on-demand probes.
 class TinyBeeHalfDuplexPort : public Stream
 {
   public:
